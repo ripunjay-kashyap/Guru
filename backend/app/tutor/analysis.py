@@ -37,6 +37,7 @@ class Analysis:
             "error_step": self.error_step,
             "verified": self.verified,
             "problem_model": self.translation.problem.model_dump(),
+            "lines": [line.model_dump() for line in self.translation.lines],
             "report": self.report,
         }
 
@@ -51,6 +52,7 @@ def engine_payload(problem: ProblemModel, lines: list[LineModel]) -> dict[str, A
         },
         "asked": problem.asked,
         "expected": [e.model_dump() for e in problem.expected],
+        "units": problem.units,
         "steps": [{"index": line.index, "checks": [c.model_dump() for c in line.checks]} for line in lines],
     }
     return {"symbols": [s.model_dump() for s in problem.symbols], **_spelled_as(names, content)}
@@ -85,7 +87,9 @@ def analyse(gemini: GeminiClient, problem_text: str, steps: list[str], on_stage:
         f"<student_working>\n{numbered(steps)}\n</student_working>\n"
         f"The working has {len(steps)} lines."
     )
-    translation = _tidy(gemini.generate(Translation, prompts.TRANSLATE, [request], thinking="medium"), steps)
+    translation = _tidy(
+        gemini.generate(Translation, prompts.TRANSLATE, [request], thinking="medium"), steps, problem_text
+    )
     if on_stage:
         on_stage("verifying")
     report = _run(translation, problem_text)
@@ -100,7 +104,9 @@ def analyse(gemini: GeminiClient, problem_text: str, steps: list[str], on_stage:
         repair = prompts.REPAIR.format(
             issues="\n".join(f"- {i}" for i in issues), previous=translation.model_dump_json(exclude={"own_solution"})
         )
-        second = _tidy(gemini.generate(Translation, prompts.TRANSLATE, [request, repair], thinking="medium"), steps)
+        second = _tidy(
+            gemini.generate(Translation, prompts.TRANSLATE, [request, repair], thinking="medium"), steps, problem_text
+        )
         second_report = _run(second, problem_text)
         if _quality(second_report) >= _quality(report):
             translation, report = second, second_report
@@ -150,9 +156,20 @@ def _object_distance(translation: Translation, problem_text: str) -> str | None:
     return None
 
 
-def _tidy(translation: Translation, steps: list[str]) -> Translation:
+_UNIT_SPELLINGS = {"L": "litre", "l": "litre", "Ω": "ohm", "kΩ": "kohm"}
+
+
+def units_in(problem_text: str) -> list[str]:
+    """The units a problem is stated in: whatever follows a number or a slash, as in `72 km/h`."""
+    plain = re.sub(r"\\(?:text|mathrm|rm)\b|[\\{}$,~]", " ", problem_text).replace("μ", "u").replace("µ", "u")
+    words = re.findall(r"(?:\d\s*|/\s*)([A-Za-zΩ]+)", plain)
+    return sorted({name for word in words if f"u_{(name := _UNIT_SPELLINGS.get(word, word))}" in UNITS})
+
+
+def _tidy(translation: Translation, steps: list[str], problem_text: str) -> Translation:
     translation.lines = _align(translation.lines, steps)
     problem = translation.problem
+    problem.units = units_in(problem_text)
     if problem.condition and not re.search(r"[<>]", problem.condition):
         # An equation filed under `condition`, which is only for inequalities.
         problem.equations, problem.condition = [*problem.equations, problem.condition], ""

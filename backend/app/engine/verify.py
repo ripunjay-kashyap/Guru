@@ -60,7 +60,7 @@ def verify(payload: dict[str, Any]) -> dict[str, Any]:
     quantities = {s["name"] for s in payload["symbols"] if s.get("role") != "parameter"}
     parser = Parser(domains)
     reference, status, reason = Reference(), "none", None
-    source = payload["reference"]
+    source = {**payload["reference"], "units": payload.get("units") or []}
     # A helper such as `R = u**2*sin(2*theta)/g` has a value even if nobody listed R.
     helpers = {text.partition("=")[0].strip() for text in source.get("equations") or []}
     quantities |= {name for name in helpers if re.fullmatch(r"[A-Za-z]\w*", name) and name not in domains}
@@ -75,6 +75,7 @@ def verify(payload: dict[str, Any]) -> dict[str, Any]:
                 source.get("condition") or None,
                 quantities,
             )
+        _drop_idle_solutions(parser, reference, payload.get("asked") or [], quantities)
         status = "solved" if reference.solved else "none"
     except (ParseError, UnsolvableReference) as exc:
         status, reason = "failed", str(exc)
@@ -133,6 +134,20 @@ def verify(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _drop_idle_solutions(parser: Parser, reference: Reference, asked: list[str], quantities: set[str]) -> None:
+    """A ball thrown at u = 0 has any angle you like. Such a solution answers nothing, and would leave every true line
+    about the angle undecided, so it goes if another solution does settle what is asked."""
+    with suppress(ParseError):
+        symbols = [parser.symbol(name) for name in asked]
+
+        def settles(assignment: Assignment) -> bool:
+            values = [assignment.get(symbol) for symbol in symbols]
+            return all(v is not None and not {str(s) for s in v.free_symbols} & quantities for v in values)
+
+        if symbols and (settled := [a for a in reference.assignments if settles(a)]):
+            reference.assignments = settled
+
+
 # Letters that school physics only uses for things without a unit: friction, refractive index, efficiency, angles.
 _PURE_NUMBERS = re.compile(r"(mu|n|eta|epsilon_r|theta|phi)(_?\w+)?")
 
@@ -166,6 +181,8 @@ class _Judge:
         self.equations: list[str] = source.get("equations") or []
         self.constraints: list[str] = source.get("constraints") or []
         self.expected = expected
+        self._stated_units = [f"u_{name}" for name in source.get("units") or []]
+        """What the problem is written in, which a model that tidied 30 cm into 0.3 m would otherwise hide."""
         self.precision = MEASURED if any(re.search(r"\d\.\d", text) for text in self.equations) else EXACT
         """With a measured constant in the problem, 273 K and 273.15 K have to be equally good."""
         self.dummies = self._dummies()
@@ -298,7 +315,9 @@ class _Judge:
 
     @cached_property
     def _other_judges(self) -> dict[System, "_Judge"]:
-        written = " ".join([*self.equations, *(value for item in self.expected for value in item["values"])])
+        written = " ".join(
+            [*self._stated_units, *self.equations, *(v for item in self.expected for v in item["values"])]
+        )
         judges: dict[System, _Judge] = {}
         if self.reference.assignments and not any(_lacks_unit(equation) for equation in self.equations):
             with suppress(CheckTimeout), time_limit(OTHER_UNITS_SECONDS):
@@ -314,7 +333,7 @@ class _Judge:
         """
         plain, there = Parser(units=dict.fromkeys(UNITS, sp.S.One)), Parser(units=sizes(system))
         givens = [text.partition("=")[2] for text in self.equations]
-        words = {word for text in givens for word in re.findall(r"\bu_\w+", text)}
+        words = {word for text in [*self._stated_units, *givens] for word in re.findall(r"\bu_\w+", text)}
         known = {1.0, *(float(UNITS[word]) for word in words if word in UNITS)}
         scales = set()
         for text in givens:

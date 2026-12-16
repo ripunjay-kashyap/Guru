@@ -38,7 +38,7 @@ export function openApp(path: string, server: Record<string, Handler>) {
   return { user: userEvent.setup(), calls, router }
 }
 
-export const student: Me = { id: 's1', name: 'Asha Rao', email: 'asha@example.com', role: 'student', language: 'en', classes: [] }
+export const student: Me = { id: 's1', name: 'Asha Rao', email: 'asha@example.com', role: 'student', language: 'en', guest: false, classes: [] }
 export const teacher: Me = { ...student, id: 't1', name: 'Meera Iyer', role: 'teacher' }
 
 export function worksheet(changes: Partial<Worksheet> = {}): Worksheet {
@@ -51,6 +51,7 @@ export function worksheet(changes: Partial<Worksheet> = {}): Worksheet {
     created_at: '2026-12-16T05:00:00Z',
     parent_id: null,
     class_name: null,
+    example: false,
     subject: 'math',
     topic: { en: 'Linear equations', hi: 'रैखिक समीकरण' },
     problem_text: 'Solve $2(x-3) = 5x + 9$',
@@ -76,6 +77,7 @@ export function worksheet(changes: Partial<Worksheet> = {}): Worksheet {
     answer_region: null,
     solution: null,
     turns: [],
+    board: null,
     ...changes,
   }
 }

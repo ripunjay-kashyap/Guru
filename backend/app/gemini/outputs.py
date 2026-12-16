@@ -3,6 +3,7 @@
 from typing import Literal
 
 from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 Domain = Literal["real", "positive", "nonnegative", "integer", "natural", "complex"]
 Opinion = Literal["correct", "incorrect", "unsure"]
@@ -50,6 +51,8 @@ class ProblemModel(BaseModel):
     condition: str = Field(description="Only for inequality problems, otherwise empty")
     asked: list[str]
     expected: list[AnswerSpec]
+    units: SkipJsonSchema[list[str]] = []
+    """The units in the problem text. Filled in from the text itself, so the model is never asked for it."""
 
 
 class CheckSpec(BaseModel):
@@ -136,3 +139,69 @@ class ReteachOutline(BaseModel):
     likely_cause: str
     activity: list[str] = Field(min_length=3, max_length=6)
     quick_checks: list[QuickCheck] = Field(min_length=3, max_length=4)
+
+
+# ---- the whiteboard --------------------------------------------------------------------------------------------------
+
+
+class BrokenLine(BaseModel):
+    index: int = Field(description="Which line of the working this replaces")
+    line: LineModel
+    why: Bilingual
+
+
+class RedPen(BaseModel):
+    lines: list[LineModel] = Field(description="Only when asked to write the working out more fully, otherwise empty")
+    breaks: list[BrokenLine] = Field(min_length=2, max_length=4)
+
+
+class ReasonReview(BaseModel):
+    understood: bool
+    reply: str
+
+
+class Choice(BaseModel):
+    value: str = Field(description="What fills the gap, as LaTeX without dollar signs")
+    engine: str = Field(description="The same thing in the expression language")
+    says: Bilingual
+
+
+class Gap(BaseModel):
+    shown: str = Field(description="The line as LaTeX without dollar signs, with \\square where the gap is")
+    claim: str = Field(description="The same line in the expression language, with the word BLANK where the gap is")
+    choices: list[Choice] = Field(min_length=3, max_length=3)
+
+
+class SmallQuestion(BaseModel):
+    ask: Bilingual
+    options: list[Bilingual] = Field(min_length=3, max_length=3)
+    best: int = Field(description="Position of the right option, counting from 0")
+
+
+class Twin(BaseModel):
+    problem_text: Bilingual
+    problem: ProblemModel
+    lines: list[LineModel] = Field(min_length=1, max_length=4)
+    gap: Gap
+
+
+class TwinHelp(BaseModel):
+    question: SmallQuestion
+    step: LineModel
+    step_why: Bilingual
+    rule: Bilingual
+
+
+class SecondGap(BaseModel):
+    problem_text: Bilingual
+    problem: ProblemModel
+    lines: list[LineModel] = Field(min_length=1, max_length=3)
+    gap: Gap
+
+
+# ---- speech ------------------------------------------------------------------------------------------------------------
+
+
+class Transcript(BaseModel):
+    heard: bool = Field(description="false if nobody speaks or the words cannot be made out")
+    text: str

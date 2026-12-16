@@ -58,6 +58,8 @@ class Me(BaseModel):
     email: str
     role: Role
     language: Language
+    guest: bool = False
+    """Trying the app without an account, with a student and a teacher to switch between."""
     classes: list[StudentClass] = []
     """Classes a student belongs to. Teachers use the classes endpoint."""
 
@@ -98,6 +100,16 @@ class MessageRequest(BaseModel):
 
 class LanguageRequest(BaseModel):
     language: Language
+
+
+class LinePick(BaseModel):
+    line: int = Field(ge=1, le=30)
+
+
+class BoardChoice(BaseModel):
+    part: Literal["gap", "question", "second"]
+    choice: int | None = Field(default=None, ge=0, le=9)
+    """None means "I am not sure"."""
 
 
 class Evidence(BaseModel):
@@ -153,6 +165,7 @@ class WorksheetOut(BaseModel):
     created_at: datetime
     parent_id: str | None
     class_name: str | None
+    example: bool
     subject: str | None
     topic: Text | None
     problem_text: str
@@ -176,6 +189,8 @@ class WorksheetOut(BaseModel):
     answer_region: str | None
     solution: SolutionOut | None
     turns: list[TurnOut]
+    board: dict[str, Any] | None
+    """See `boards.describe`, which decides what may be shown at each point."""
 
 
 class WorksheetSummary(BaseModel):
@@ -186,7 +201,15 @@ class WorksheetSummary(BaseModel):
     topic: Text | None
     misconception: Text | None
     is_practice: bool
+    example: bool
     created_at: datetime
+
+
+class ReadyProblem(BaseModel):
+    id: str
+    title: Text
+    problem_text: str
+    outcome: Literal["error", "correct"]
 
 
 class Pattern(BaseModel):
@@ -234,6 +257,8 @@ class RosterRow(BaseModel):
     checked: int
     mistakes: int
     solved: int
+    right: int
+    understood: int
     top_misconception: Text | None
     last_active: datetime | None
 
@@ -246,6 +271,10 @@ class Dashboard(BaseModel):
     mistakes: int
     active_students: int
     solved_after_mistake: int
+    right: int
+    """Problems whose first version was already right."""
+    understood: int
+    """Of those, how many times the student then found the broken line and could say why it was wrong."""
     clusters: list[Cluster]
     timeline: list[DayCount]
     roster: list[RosterRow]
@@ -283,3 +312,10 @@ class ClusterDetail(BaseModel):
     count: int
     examples: list[Example]
     reteach: ReteachOut | None
+
+
+# ---- speech --------------------------------------------------------------------------------------------------------
+
+
+class TranscriptOut(BaseModel):
+    text: str

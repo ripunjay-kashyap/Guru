@@ -5,7 +5,8 @@ import { Link, Outlet, ScrollRestoration, useNavigate } from 'react-router'
 import { api } from '../lib/api'
 import { useLanguage } from '../lib/language'
 import { useEnter, useMe } from '../lib/session'
-import { buttonClass, Segmented, Spinner } from './ui'
+import type { Me } from '../lib/types'
+import { Button, buttonClass, ErrorNote, Segmented, Spinner } from './ui'
 
 export function Wordmark() {
   return (
@@ -73,9 +74,42 @@ export function Shell() {
         )}
       </header>
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-20 sm:px-6 sm:pt-6">
+        {me?.guest && <GuestBar me={me} />}
         <Outlet />
       </main>
       <ScrollRestoration />
+    </div>
+  )
+}
+
+/** A guest is one person with two accounts, so that they can see their own mistake arrive on the teacher's side. */
+function GuestBar({ me }: { me: Me }) {
+  const { t } = useLanguage()
+  const enter = useEnter()
+  const navigate = useNavigate()
+  const change = useMutation({
+    mutationFn: async () => {
+      const next = await api.switchSides()
+      const [first] = next.role === 'teacher' ? await api.classes() : []
+      return { next, path: first ? `/class/${first.id}` : '/' }
+    },
+    onSuccess: async ({ next, path }) => {
+      // Home suits both sides. The page that is open now belongs to only one of them.
+      await navigate('/')
+      enter(next)
+      if (path !== '/') window.setTimeout(() => void navigate(path))
+    },
+  })
+  const isStudent = me.role === 'student'
+  return (
+    <div className="mb-7">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-xl bg-pen-wash px-4 py-2.5">
+        <p className="text-[0.9375rem]">{isStudent ? t.guestStudent : t.guestTeacher}</p>
+        <Button variant="secondary" small onClick={() => change.mutate()} busy={change.isPending}>
+          {isStudent ? t.seeTeacher : t.seeStudent}
+        </Button>
+      </div>
+      <ErrorNote error={change.error} className="mt-3" />
     </div>
   )
 }

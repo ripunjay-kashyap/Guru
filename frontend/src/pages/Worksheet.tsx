@@ -12,7 +12,12 @@ import { NotFound } from './Problems'
 import { Review } from './Review'
 import { Workspace } from './Workspace'
 
-const isWorking = (worksheet: Worksheet | undefined) => worksheet?.status === 'reading' || worksheet?.status === 'checking'
+/** Whether the server is still writing something for this page. The marks come first, then the words and the board. */
+function isWorking(worksheet: Worksheet | undefined) {
+  if (!worksheet) return false
+  const { status, stage, board } = worksheet
+  return status === 'reading' || status === 'checking' || stage === 'explaining' || board?.status === 'preparing' || (board?.kind === 'twin' && board.writing)
+}
 
 export function WorksheetPage() {
   const { id = '' } = useParams()
@@ -27,7 +32,11 @@ export function WorksheetPage() {
     refetchOnWindowFocus: (query) => isWorking(query.state.data),
   })
   useTitle(t.newTitle)
-  const update = (worksheet: Worksheet) => client.setQueryData(['worksheet', worksheet.id], worksheet)
+  const update = (worksheet: Worksheet) => {
+    // A refetch that set off before this answer must not put the older state back.
+    void client.cancelQueries({ queryKey: ['worksheet', worksheet.id] })
+    client.setQueryData(['worksheet', worksheet.id], worksheet)
+  }
 
   if (error && !data) {
     if (error instanceof ApiError && error.status === 404) return <NotFound />

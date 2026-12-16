@@ -13,7 +13,7 @@ from app.db import SessionLocal, migrate
 from app.errors import AppError
 from app.gemini.client import GeminiError
 from app.models import Misconception
-from app.routers import auth, classes, worksheets
+from app.routers import auth, classes, speech, worksheets
 from app.taxonomy import MISCONCEPTIONS
 from app.tutor.jobs import recover_interrupted
 
@@ -104,6 +104,7 @@ def health() -> dict[str, str]:
 app.include_router(auth.router)
 app.include_router(worksheets.router)
 app.include_router(classes.router)
+app.include_router(speech.router)
 
 
 _dist = get_settings().frontend_dist

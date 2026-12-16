@@ -3,6 +3,7 @@ import type {
   ClusterDetail,
   Language,
   Me,
+  ReadyProblem,
   ReteachPlan,
   Role,
   StudentHome,
@@ -63,12 +64,16 @@ export const api = {
   signUp: (body: { name: string; email: string; password: string; role: Role; language: Language; join_code?: string }) =>
     request<Me>('POST', '/auth/signup', body),
   signIn: (body: { email: string; password: string }) => request<Me>('POST', '/auth/signin', body),
+  tryAsGuest: (language: Language) => request<Me>('POST', '/auth/guest', { language }),
+  switchSides: () => request<Me>('POST', '/auth/guest/switch'),
   signOut: () => request<undefined>('POST', '/auth/signout'),
   setLanguage: (language: Language) => request<Me>('PATCH', '/me', { language }),
   joinClass: (join_code: string) => request<Me>('POST', '/me/classes', { join_code }),
   leaveClass: (id: string) => request<Me>('DELETE', `/me/classes/${id}`),
 
   home: (offset = 0) => request<StudentHome>('GET', `/worksheets?offset=${offset}`),
+  examples: () => request<ReadyProblem[]>('GET', '/examples'),
+  openExample: (id: string) => request<Worksheet>('POST', `/examples/${id}`),
   worksheet: (id: string) => request<Worksheet>('GET', `/worksheets/${id}`),
   create: (problem: NewProblem) => {
     const form = new FormData()
@@ -92,8 +97,23 @@ export const api = {
     request<Worksheet>('POST', `/worksheets/${id}/attempts`, { text, language }),
   ask: (id: string, text: string, language: Language) =>
     request<Worksheet>('POST', `/worksheets/${id}/questions`, { text, language }),
+  pickLine: (id: string, line: number) => request<Worksheet>('POST', `/worksheets/${id}/board/line`, { line }),
+  giveReason: (id: string, text: string, language: Language) =>
+    request<Worksheet>('POST', `/worksheets/${id}/board/reason`, { text, language }),
+  anotherLine: (id: string) => request<Worksheet>('POST', `/worksheets/${id}/board/another`),
+  /** `choice` is null for "I am not sure", which opens the next bit of help. */
+  choose: (id: string, part: 'gap' | 'question' | 'second', choice: number | null) =>
+    request<Worksheet>('POST', `/worksheets/${id}/board/choice`, { part, choice }),
+  moreHelp: (id: string) => request<Worksheet>('POST', `/worksheets/${id}/board/help`),
   reveal: (id: string) => request<Worksheet>('POST', `/worksheets/${id}/reveal`),
   practise: (id: string, language: Language) => request<Worksheet>('POST', `/worksheets/${id}/practice`, { language }),
+
+  transcribe: (audio: Blob, language: Language) => {
+    const form = new FormData()
+    form.set('audio', audio, 'speech.wav')
+    form.set('language', language)
+    return request<{ text: string }>('POST', '/transcribe', form)
+  },
 
   classes: () => request<TeacherClass[]>('GET', '/classes'),
   createClass: (name: string) => request<TeacherClass>('POST', '/classes', { name }),

@@ -7,6 +7,9 @@ The two kinds of failure need different remedies:
   the next model takes over.
 
 Failed keys and models rest for a while, so later requests skip straight to something that works.
+
+A request that is merely slow gets company: after a few seconds the next model is asked the same thing, and whichever
+answers first is used.
 """
 
 import base64
@@ -16,6 +19,7 @@ import re
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Literal
@@ -33,6 +37,7 @@ DAILY_QUOTA_REST = 3600.0
 BAD_KEY_REST = 6 * 3600.0
 BUSY_MODEL_REST = 120.0
 BUSY_PAUSES = (2.0, 5.0, 10.0)
+SLOW_AFTER = 6.0
 
 Thinking = Literal["low", "medium", "high"]
 
@@ -82,6 +87,7 @@ class GeminiClient:
         sleep: Callable[[float], None] = time.sleep,
         attempt_timeout: float = 28.0,
         total_timeout: float = 110.0,
+        slow_after: float = SLOW_AFTER,
     ) -> None:
         self._keys = keys
         self._models = models
@@ -91,8 +97,10 @@ class GeminiClient:
         self._rests = _Rests(clock)
         self._attempt_timeout = attempt_timeout
         self._total_timeout = total_timeout
+        self._slow_after = slow_after
         self._current_key = 0
         self._lock = threading.Lock()
+        self._pool = ThreadPoolExecutor(max_workers=32, thread_name_prefix="gemini")
 
     def generate[T: BaseModel](
         self,
@@ -115,11 +123,32 @@ class GeminiClient:
                 "thinkingConfig": {"thinkingLevel": thinking},
             },
         }
+        settled = threading.Event()
+        try:
+            running = {self._pool.submit(self._ask, body, schema, settled, 0)}
+            done, waiting = wait(running, timeout=self._slow_after)
+            if not done and len(self._models) > 1:
+                log.info("gemini is slow, asking a second model too")
+                waiting.add(self._pool.submit(self._ask, body, schema, settled, 1))
+            while waiting:
+                finished, waiting = wait(waiting, return_when=FIRST_COMPLETED)
+                done |= finished
+                if answer := next((f.result() for f in finished if f.exception() is None), None):
+                    return answer
+            return next(iter(done)).result()  # nobody answered: raises what went wrong
+        finally:
+            settled.set()
+
+    def _ask[T: BaseModel](self, body: dict[str, Any], schema: type[T], settled: threading.Event, skip: int) -> T:
+        """Goes through models and keys until one answers. `skip` starts further down the list of models."""
         deadline = self._clock() + self._total_timeout
         for pause in (*BUSY_PAUSES, None):
             # Resting models go last instead of being dropped: a busy model beats no model.
             models = sorted(self._models, key=self._rests.is_resting)
+            models = models[skip:] + models[:skip]
             for position, model in enumerate(models):
+                if settled.is_set():
+                    raise GeminiUnavailable("another model has already answered")
                 is_last = position == len(models) - 1
                 result = self._try_model(model, body, schema, deadline, is_last)
                 if result is not None:

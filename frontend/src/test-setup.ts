@@ -11,6 +11,7 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false
   this.dispatchEvent(new Event('close'))
 }
+Element.prototype.getAnimations = () => []
 window.scrollTo = () => undefined
 
 afterEach(() => {

@@ -11,7 +11,7 @@ from PIL import Image
 
 from app.gemini.client import GeminiUnavailable
 from app.gemini.outputs import HintRewrite, LineModel, PracticeProblem, Reading, Reply, Translation
-from app.tutor.analysis import _align, engine_payload
+from app.tutor.analysis import _align, engine_payload, units_in
 from tests.conftest import FakeGemini
 from tests.factories import (
     PROBLEM,
@@ -342,7 +342,7 @@ def test_busy_tutor_during_a_try_does_not_use_one_up(join: Join, gemini: FakeGem
     client = join("Asha")
     w = start(client, gemini)
     gemini.queue(GeminiUnavailable("busy"), schema="AttemptReview")
-    response = client.post(f"/api/worksheets/{w['id']}/attempts", json={"text": "x = 4", "language": "en"})
+    response = client.post(f"/api/worksheets/{w['id']}/attempts", json={"text": "I make it 4", "language": "en"})
     assert (response.status_code, response.json()["code"]) == (503, "ai_busy")
     w = client.get(f"/api/worksheets/{w['id']}").json()
     assert (w["attempts"], w["turns"]) == (0, [])
@@ -394,3 +394,11 @@ def test_photos_are_stripped_of_location_and_shrunk() -> None:
     with Image.open(io.BytesIO(normalise(buffer.getvalue()))) as result:
         assert result.size == (500, 2000)
         assert not result.getexif()
+
+
+def test_the_units_are_read_from_the_problem_and_never_asked_of_the_model() -> None:
+    assert units_in("A train moves at 72 km/h for 10 s.") == ["h", "km", "s"]
+    assert units_in(r"An object is $30\text{ cm}$ from a lens, $f = 20\,\mathrm{cm}$") == ["cm"]
+    assert units_in("2 L of gas, 4 kΩ, 5 μF and g = 10 m/s²") == ["kohm", "litre", "m", "s", "uF"]
+    assert units_in("Solve 2x + 3 = 7") == []
+    assert "units" not in json.dumps(Translation.model_json_schema()["$defs"]["ProblemModel"]["properties"])

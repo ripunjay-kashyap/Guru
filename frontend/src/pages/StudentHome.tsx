@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { Camera } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { Link } from 'react-router'
+import { Examples } from '../components/Examples'
 import { MathText } from '../components/MathText'
 import { Button, buttonClass, Confirm, ErrorNote, Field, LoadFailure, Loading, Skeleton } from '../components/ui'
 import { api } from '../lib/api'
@@ -32,29 +33,33 @@ export function StudentHomePage({ me }: { me: Me }) {
         </Link>
       </div>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <section aria-labelledby="problems">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
-            <h2 id="problems" className="text-xl">
-              {t.yourProblems}
-            </h2>
-            {first && first.checked > 0 && <p className="text-ink-2">{t.problemsSolved(first.solved, first.checked)}</p>}
-          </div>
-          {home.isPending && <ListSkeleton />}
-          {home.error && !first && <LoadFailure error={home.error} retry={() => void home.refetch()} />}
-          {first && worksheets.length === 0 && <NoProblems />}
-          {worksheets.length > 0 && (
-            <ul className="divide-y divide-rule overflow-hidden rounded-xl bg-sheet shadow-lift">
-              {worksheets.map((item) => (
-                <ProblemRow key={item.id} item={item} />
-              ))}
-            </ul>
-          )}
-          {home.hasNextPage && (
-            <Button variant="secondary" className="mt-4" busy={home.isFetchingNextPage} onClick={() => void home.fetchNextPage()}>
-              {t.loadMore}
-            </Button>
-          )}
-        </section>
+        <div className="space-y-10">
+          {me.guest && <Examples />}
+          <section aria-labelledby="problems">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2 id="problems" className="text-xl">
+                {t.yourProblems}
+              </h2>
+              {first && first.checked > 0 && <p className="text-ink-2">{t.problemsSolved(first.solved, first.checked)}</p>}
+            </div>
+            {home.isPending && <ListSkeleton />}
+            {home.error && !first && <LoadFailure error={home.error} retry={() => void home.refetch()} />}
+            {first && worksheets.length === 0 && <NoProblems />}
+            {worksheets.length > 0 && (
+              <ul className="divide-y divide-rule overflow-hidden rounded-xl bg-sheet shadow-lift">
+                {worksheets.map((item) => (
+                  <ProblemRow key={item.id} item={item} />
+                ))}
+              </ul>
+            )}
+            {home.hasNextPage && (
+              <Button variant="secondary" className="mt-4" busy={home.isFetchingNextPage} onClick={() => void home.fetchNextPage()}>
+                {t.loadMore}
+              </Button>
+            )}
+          </section>
+          {!me.guest && first && worksheets.length === 0 && <Examples />}
+        </div>
         <aside className="space-y-10">
           {first && <Patterns patterns={first.patterns} />}
           <Classes me={me} />
@@ -109,7 +114,7 @@ function ProblemRow({ item }: { item: WorksheetSummary }) {
     revealed: t.statusRevealed,
     failed: t.statusFailed,
   }
-  const details = [item.is_practice ? t.practice : null, pick(item.topic), pick(item.misconception), date(item.created_at)].filter(Boolean)
+  const details = [item.example ? t.example : null, item.is_practice ? t.practice : null, pick(item.topic), pick(item.misconception), date(item.created_at)].filter(Boolean)
   return (
     <li>
       <Link to={`/p/${item.id}`} className="block px-5 py-4 transition-colors hover:bg-sunk focus-visible:-outline-offset-2">

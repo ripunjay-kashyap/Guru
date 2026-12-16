@@ -2,6 +2,7 @@
 
 import json
 import logging
+import threading
 from collections.abc import Callable
 
 import httpx
@@ -39,7 +40,12 @@ def failure(status: int, message: str = "", **details: str) -> httpx.Response:
 
 
 class Harness:
-    def __init__(self, reply: Callable[[str, str], httpx.Response], models: tuple[str, ...] = ("big", "small")) -> None:
+    def __init__(
+        self,
+        reply: Callable[[str, str], httpx.Response],
+        models: tuple[str, ...] = ("big", "small"),
+        slow_after: float = 6.0,
+    ) -> None:
         self.calls: list[tuple[str, str]] = []
         self.clock = Clock()
 
@@ -51,7 +57,12 @@ class Harness:
             return reply(model, key[-3:])
 
         self.client = GeminiClient(
-            KEYS, list(models), transport=httpx.MockTransport(handle), clock=self.clock, sleep=self.clock.sleep
+            KEYS,
+            list(models),
+            transport=httpx.MockTransport(handle),
+            clock=self.clock,
+            sleep=self.clock.sleep,
+            slow_after=slow_after,
         )
 
     def ask(self) -> int:
@@ -162,3 +173,39 @@ def test_blocked_content_and_bad_requests_are_not_retried() -> None:
 def test_no_keys_configured() -> None:
     with pytest.raises(GeminiUnavailable):
         GeminiClient([], ["big"]).generate(Out, "system", ["prompt"])
+
+
+def test_a_slow_model_gets_company_and_the_first_answer_wins() -> None:
+    release = threading.Event()
+
+    def reply(model: str, _: str) -> httpx.Response:
+        if model == "big":
+            release.wait(5)
+            return ok(1)
+        return ok(2)
+
+    h = Harness(reply, slow_after=0.05)
+    try:
+        assert h.ask() == 2
+        assert [model for model, _ in h.calls] == ["big", "small"]
+    finally:
+        release.set()
+
+
+def test_the_slow_model_still_wins_if_its_company_fails() -> None:
+    failed = threading.Event()
+
+    def reply(model: str, _: str) -> httpx.Response:
+        if model == "big":
+            failed.wait(5)
+            return ok(1)
+        failed.set()
+        return failure(400, "schema is invalid")
+
+    assert Harness(reply, slow_after=0.05).ask() == 1
+
+
+def test_a_quick_model_is_asked_alone() -> None:
+    h = Harness(lambda *_: ok())
+    h.ask()
+    assert len(h.calls) == 1

@@ -9,6 +9,8 @@ export interface Me {
   email: string
   role: Role
   language: Language
+  /** Trying the app without an account. */
+  guest: boolean
   classes: { id: string; name: string; teacher: string }[]
 }
 
@@ -54,6 +56,73 @@ export interface Turn {
   created_at: string
 }
 
+/** One weight on the scale. `lifts` is a term that is taken away, and `label` is LaTeX. */
+export interface ScaleTerm {
+  label: string
+  lifts: boolean
+  unknown: boolean
+}
+/** `tilt` runs from -1 (left side down) to 1 (right side down). */
+export interface Balance {
+  left: ScaleTerm[]
+  right: ScaleTerm[]
+  tilt: number
+}
+export interface Reach {
+  reach: number
+}
+export interface ScalePicture {
+  kind: 'scale'
+  start: Balance
+}
+export interface RoadPicture {
+  kind: 'road'
+  goal: number
+}
+
+/** `shown` is LaTeX with a `\square` where the choice goes. What a choice leads to is sent once it has been made. */
+export interface BoardGap {
+  shown: string
+  choices: { value: string; says: Bilingual | null; right: boolean | null; after: Balance | Reach | null }[]
+  picked: number[]
+}
+
+export interface RedPenBoard {
+  kind: 'redpen'
+  status: 'ready'
+  at: 'find' | 'explain' | 'done' | 'shown'
+  passed: boolean
+  lines: string[]
+  /** Lines the student suspected that are still true. */
+  ticked: number[]
+  found: number | null
+  tries: { text: string; reply: string; understood: boolean }[]
+  tries_left: number
+  original: string | null
+  why: Bilingual | null
+  another: boolean
+}
+
+export interface TwinBoard {
+  kind: 'twin'
+  status: 'ready'
+  at: 'gap' | 'question' | 'second' | 'own'
+  passed: boolean
+  helps: number
+  /** More help is still being written. */
+  writing: boolean
+  problem_text: Bilingual
+  lines: string[]
+  gap: BoardGap
+  picture: ScalePicture | RoadPicture | null
+  question: { ask: Bilingual; options: Bilingual[]; picked: number[]; best: number | null } | null
+  step: { line: string; why: Bilingual } | null
+  rule: Bilingual | null
+  second: { problem_text: Bilingual; lines: string[]; gap: BoardGap } | null
+}
+
+export type Board = RedPenBoard | TwinBoard | { kind: 'redpen' | 'twin'; status: 'preparing' }
+
 export interface Worksheet {
   id: string
   status: WorksheetStatus
@@ -63,6 +132,7 @@ export interface Worksheet {
   created_at: string
   parent_id: string | null
   class_name: string | null
+  example: boolean
   subject: 'math' | 'physics' | null
   topic: Bilingual | null
   problem_text: string
@@ -84,6 +154,7 @@ export interface Worksheet {
   answer_region: string | null
   solution: { steps: Bilingual[]; takeaway: Bilingual } | null
   turns: Turn[]
+  board: Board | null
 }
 
 export interface WorksheetSummary {
@@ -94,7 +165,15 @@ export interface WorksheetSummary {
   topic: Bilingual | null
   misconception: Bilingual | null
   is_practice: boolean
+  example: boolean
   created_at: string
+}
+
+export interface ReadyProblem {
+  id: string
+  title: Bilingual
+  problem_text: string
+  outcome: 'error' | 'correct'
 }
 
 export interface StudentHome {
@@ -134,6 +213,8 @@ export interface RosterRow {
   checked: number
   mistakes: number
   solved: number
+  right: number
+  understood: number
   top_misconception: Bilingual | null
   last_active: string | null
 }
@@ -146,6 +227,10 @@ export interface ClassDashboard {
   mistakes: number
   active_students: number
   solved_after_mistake: number
+  /** Problems whose first version was already right. */
+  right: number
+  /** Of those, how often the student could also say what was wrong with the broken line. */
+  understood: number
   clusters: Cluster[]
   timeline: { day: string; count: number }[]
   roster: RosterRow[]

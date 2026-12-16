@@ -31,6 +31,7 @@ def run(
     condition: str | None = None,
     asked: tuple[str, ...] = ("x",),
     expected: Any = None,
+    units: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     return verify(
         {
@@ -40,6 +41,7 @@ def run(
             "reference": {"equations": equations, "constraints": list(constraints), "condition": condition},
             "asked": list(asked),
             "expected": expected or [],
+            "units": list(units),
             "steps": [{"index": i, "checks": s if isinstance(s, list) else [s]} for i, s in enumerate(steps, 1)],
         }
     )
@@ -405,6 +407,31 @@ def test_a_lens_problem_worked_in_centimetres_is_right() -> None:
     assert r["answer_reached"] is True
 
 
+@pytest.mark.parametrize("sign", ["", "-"])
+def test_centimetres_stay_right_when_the_model_turned_the_givens_into_metres(sign: str) -> None:
+    """Seen live: correct work was marked wrong, because nothing in the model said the problem was in cm."""
+    lens = ["u = 0.3*u_m", "f = 0.2*u_m", "1/v + 1/u = 1/f"]
+    if sign:
+        lens = ["u = -0.3*u_m", "f = 0.2*u_m", "1/v - 1/u = 1/f"]
+    working = (eq("1/v + 1/u", "1/f"), eq("1/v", "1/20 - 1/30"), ans("v", "60*u_cm"))
+    r = run(LENS[0], lens, *working, units=("cm",), **LENS_ASKED)
+    assert verdicts(r) == ["pass"] * 3
+    wrong = run(LENS[0], lens, eq("1/v", "1/20 + 1/30"), units=("cm",), **LENS_ASKED)
+    assert wrong["first_error"] == 1
+
+
+def test_knowing_the_units_excuses_no_forgotten_conversion() -> None:
+    train = ({"v": "real", "t": "real", "d": "real"}, ["v = 20*u_m/u_s", "t = 10*u_s", "d = v*t"])
+    far: dict[str, Any] = {"asked": ("d",), "expected": [{"symbol": "d", "values": ["200*u_m"]}]}
+    assert run(*train, eq("d", "72*10"), units=("h", "km", "s"), **far)["first_error"] == 1
+    push = ({"F": "real", "m": "positive", "a": "real"}, ["F = 2*u_N", "m = 0.4*u_kg", "F = m*a"])
+    fast: dict[str, Any] = {"asked": ("a",), "expected": [{"symbol": "a", "values": ["5*u_m/u_s**2"]}]}
+    assert run(*push, eq("2", "400*a"), units=("N", "g"), **fast)["first_error"] == 1
+    weigh = ({"W": "real", "m": "positive", "g": "real"}, ["m = 0.2*u_kg", "g = 9.8*u_m/u_s**2", "W = m*g"])
+    heavy: dict[str, Any] = {"asked": ("W",), "expected": [{"symbol": "W", "values": ["1.96*u_N"]}]}
+    assert run(*weigh, eq("W", "200*9.8"), units=("g", "m", "s"), **heavy)["first_error"] == 1
+
+
 def test_a_sign_error_in_centimetres_is_still_an_error() -> None:
     r = run(*LENS, eq("1/v", "1/20 + 1/30"), eq("1/v", "1/12"), **LENS_ASKED)
     assert r["first_error"] == 1
@@ -761,3 +788,19 @@ def test_deg_around_an_inverse_function_means_the_angle_itself() -> None:
     assert verdicts(r) == ["fail"]
     r = run({"theta": "real"}, ["tan(theta) = 1/sqrt(3)"], ans("theta", "deg(30)"), **angle)
     assert verdicts(r) == ["pass"]
+
+
+@pytest.mark.parametrize("speed", ["real", "positive"])
+def test_a_ball_that_was_never_thrown_does_not_hide_the_wrong_line(speed: str) -> None:
+    """Seen live: with u free to be 0 the angle could be anything, and the blame slid from line 3 to line 4."""
+    r = run(
+        {"u": speed, "g": "positive", "theta": "real", "R": "real", "H": "real"},
+        ["R = u**2*sin(2*theta)/g", "H = u**2*sin(theta)**2/(2*g)", "R = H"],
+        eq("2*sin(theta)*cos(theta)", "sin(theta)**2/2"),
+        eq("tan(theta)", "2"),
+        ans("theta", "63.4*u_deg"),
+        constraints=("theta > 0", "theta < pi/2"),
+        asked=("theta",),
+        expected=[{"symbol": "theta", "values": ["atan(4)"]}],
+    )
+    assert verdicts(r) == ["pass", "fail", "fail"]

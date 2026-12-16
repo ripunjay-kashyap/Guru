@@ -6,7 +6,7 @@ import { Dialog } from './ui'
 
 export function ProblemCard({ worksheet }: { worksheet: Worksheet }) {
   const { t, pick } = useLanguage()
-  const details = [pick(worksheet.topic), worksheet.class_name].filter(Boolean).join(' · ')
+  const details = [worksheet.example ? t.example : null, pick(worksheet.topic), worksheet.class_name].filter(Boolean).join(' · ')
   return (
     <section aria-label={t.theProblem}>
       {details && <p className="mb-1.5 text-[0.9375rem] text-ink-3">{details}</p>}

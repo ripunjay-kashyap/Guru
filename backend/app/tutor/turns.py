@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.engine.worker import EngineUnavailable, run_engine
 from app.errors import AppError
 from app.gemini import prompts
-from app.gemini.client import get_gemini
+from app.gemini.client import GeminiError, get_gemini
 from app.gemini.outputs import (
     AttemptReview,
     CheckSpec,
@@ -20,9 +20,10 @@ from app.gemini.outputs import (
     WorkedSolution,
 )
 from app.models import Mistake, Turn, Worksheet
+from app.tutor import typed
 from app.tutor.analysis import engine_payload, numbered
 from app.tutor.jobs import guard_for
-from app.tutor.leaks import FALLBACK_REPLY
+from app.tutor.leaks import FALLBACK_HINTS, FALLBACK_REPLY
 
 log = logging.getLogger("guru.turns")
 
@@ -64,7 +65,7 @@ def give_hint(db: Session, worksheet: Worksheet, level: int) -> None:
     if level != worksheet.hints_used + 1 or level > HINT_COUNT:
         raise AppError(409, "hint_order", "Hints open one at a time.")
     worksheet.hints_used = level
-    add_turn(db, worksheet, "hint", analysis["hints"][level - 1], level=level)
+    add_turn(db, worksheet, "hint", analysis.get("hints", FALLBACK_HINTS)[level - 1], level=level)
     db.commit()
 
 
@@ -86,15 +87,27 @@ def review_attempt(db: Session, worksheet: Worksheet, text: str, language: str) 
         return
 
     problem = ProblemModel.model_validate(analysis["problem_model"])
-    request = (
-        f"{_context(worksheet)}\n"
-        f"Problem model: {problem.model_dump_json(exclude={'expected'})}\n"
-        f"Earlier tries: {earlier or 'none'}\n"
-        f"<student_try>\n{text}\n</student_try>\n"
-        f"Write the replies in {prompts.LANGUAGE_NAMES[language]}."
-    )
-    review = get_gemini().generate(AttemptReview, prompts.REVIEW_ATTEMPT, [request], thinking="medium")
-    verdict, verified = judge_attempt(problem, review, trusted=bool(analysis["report"]["reference"]["answers"]))
+    trusted = bool(analysis["report"]["reference"]["answers"])
+    simple = typed.read(text, problem, language) if trusted else None
+    judged = judge_attempt(problem, simple, trusted) if simple else None
+    if simple and judged and judged in (("solved", True), ("step_ok", True)):
+        review, (verdict, verified) = simple, judged
+    else:
+        request = (
+            f"{_context(worksheet)}\n"
+            f"Problem model: {problem.model_dump_json(exclude={'expected'})}\n"
+            f"Earlier tries: {earlier or 'none'}\n"
+            f"<student_try>\n{text}\n</student_try>\n"
+            f"Write the replies in {prompts.LANGUAGE_NAMES[language]}."
+        )
+        try:
+            review = get_gemini().generate(AttemptReview, prompts.REVIEW_ATTEMPT, [request], thinking="medium")
+            verdict, verified = judge_attempt(problem, review, trusted)
+        except GeminiError:
+            # The algebra does not need the model. Only a reply written for this very mistake does.
+            if not simple or judged != ("wrong", True):
+                raise
+            review, (verdict, verified) = simple, judged
     counted = verdict != "not_counted"
     reply = {
         "solved": review.reply_if_final_correct,
@@ -191,10 +204,10 @@ def _context(worksheet: Worksheet) -> str:
     analysis = worksheet.analysis or {}
     lines = [step["text"] for step in worksheet.steps]
     marked = f"The first wrong line is line {analysis['error_step']}." if analysis.get("error_step") else ""
+    told = f" What they were told: {analysis['headline']['en']} {analysis['why']['en']}" if "why" in analysis else ""
     return (
         f"<problem>\n{worksheet.problem_text}\n</problem>\n"
-        f"<student_working>\n{numbered(lines)}\n</student_working>\n"
-        f"{marked} What they were told: {analysis['headline']['en']} {analysis['why']['en']}"
+        f"<student_working>\n{numbered(lines)}\n</student_working>\n{marked}{told}"
     )
 
 

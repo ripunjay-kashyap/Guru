@@ -249,12 +249,14 @@ function Totals({ data }: { data: ClassDashboard }) {
   const fixed = data.mistakes ? `${Math.round((data.solved_after_mistake / data.mistakes) * 100)}%` : '–'
   const tiles = [
     { label: t.problemsChecked, value: data.checked },
-    { label: t.mistakesFound, value: data.mistakes },
+    { label: t.rightFirst, value: data.right },
+    { label: t.couldExplain, value: data.understood, note: t.ofStudents(data.right) },
     { label: t.activeStudents, value: data.active_students, note: t.ofStudents(data.roster.length) },
+    { label: t.mistakesFound, value: data.mistakes },
     { label: t.fixedLater, value: fixed },
   ]
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-rule shadow-lift lg:grid-cols-4">
+    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-rule shadow-lift sm:grid-cols-3">
       {tiles.map((tile) => (
         <div key={tile.label} className="flex flex-col-reverse justify-end bg-sheet px-5 py-4">
           <dd className="mt-0.5 text-3xl font-semibold">
@@ -366,6 +368,7 @@ function Roster({ classId, rows }: { classId: string; rows: RosterRow[] }) {
               <th scope="col" className="text-right">{t.colChecked}</th>
               <th scope="col" className="text-right">{t.colMistakes}</th>
               <th scope="col" className="text-right">{t.colFixed}</th>
+              <th scope="col" className="text-right">{t.colExplained}</th>
               <th scope="col" className="max-lg:hidden">
                 {t.colTop}
               </th>
@@ -385,6 +388,7 @@ function Roster({ classId, rows }: { classId: string; rows: RosterRow[] }) {
                 <td className="text-right tabular-nums">{row.checked}</td>
                 <td className="text-right tabular-nums">{row.mistakes}</td>
                 <td className="text-right tabular-nums">{row.solved}</td>
+                <td className="text-right whitespace-nowrap tabular-nums">{row.right ? t.ofRight(row.understood, row.right) : '–'}</td>
                 <td className="text-ink-2 max-lg:hidden">{pick(row.top_misconception) || '–'}</td>
                 <td className="whitespace-nowrap text-ink-2">{row.last_active ? date(row.last_active) : t.never}</td>
                 <td className="w-12 !pl-0">

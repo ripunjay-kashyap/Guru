@@ -14,9 +14,10 @@ from app.errors import AppError
 from app.gemini import prompts
 from app.gemini.client import GeminiClient, GeminiRefused, GeminiUnavailable, ImagePart, get_gemini
 from app.gemini.outputs import Explanation, HintRewrite, Reading
-from app.models import Image, Misconception, Mistake, Turn, Worksheet
+from app.models import Board, Image, Misconception, Mistake, Turn, Worksheet
 from app.taxonomy import MISCONCEPTIONS
-from app.tutor.analysis import Analysis, analyse, numbered
+from app.tutor import boards
+from app.tutor.analysis import analyse, numbered
 from app.tutor.leaks import FALLBACK_HINTS, LeakGuard
 
 log = logging.getLogger("guru.jobs")
@@ -38,6 +39,10 @@ def recover_interrupted() -> None:
                 .where(Worksheet.status == status)
                 .values(status="failed", failed_phase=phase, error_code="interrupted", stage=None)
             )
+        db.execute(
+            update(Worksheet).where(Worksheet.stage == "explaining").values(stage=None, error_code="interrupted")
+        )
+        db.execute(update(Board).where(Board.status == "preparing").values(status="none"))
         db.commit()
 
 
@@ -47,6 +52,10 @@ def read_photos(worksheet_id: str) -> None:
 
 def check_working(worksheet_id: str) -> None:
     _run(worksheet_id, "checking", _check_working)
+
+
+def explain_working(worksheet_id: str) -> None:
+    _run(worksheet_id, "explaining", _explain_working)
 
 
 def _run(worksheet_id: str, phase: str, job: Callable[[Session, Worksheet], None]) -> None:
@@ -71,7 +80,12 @@ def _run(worksheet_id: str, phase: str, job: Callable[[Session, Worksheet], None
             code = "internal"
         db.rollback()
         worksheet = db.get(Worksheet, worksheet_id)
-        if worksheet is not None:
+        if worksheet is not None and phase == "explaining":
+            # The marks on the lines stand. Only the words are missing, and they can be asked for again.
+            if worksheet.stage == "explaining":
+                worksheet.stage, worksheet.error_code = None, code
+                db.commit()
+        elif worksheet is not None:
             worksheet.status, worksheet.stage = "failed", None
             worksheet.failed_phase, worksheet.error_code = phase, code
             db.commit()
@@ -125,31 +139,54 @@ def _image(db: Session, image_id: str) -> ImagePart:
 
 
 def _check_working(db: Session, worksheet: Worksheet) -> None:
-    gemini = get_gemini()
+    """Finds the wrong line and shows it straight away. The explanation and the whiteboard follow."""
     lines = [step["text"] for step in worksheet.steps]
-    analysis = analyse(gemini, worksheet.problem_text, lines, lambda stage: _set_stage(db, worksheet, stage))
-    _set_stage(db, worksheet, "explaining")
-    explanation = explain(db, gemini, worksheet.problem_text, lines, analysis)
-
+    analysis = analyse(get_gemini(), worksheet.problem_text, lines, lambda stage: _set_stage(db, worksheet, stage))
     worksheet.subject = analysis.translation.subject
     worksheet.topic = analysis.translation.topic
+    worksheet.analysis = analysis.as_json()
+    worksheet.hints_used = worksheet.attempts = 0
+    worksheet.solution = None
+    worksheet.status = "solved" if analysis.outcome == "correct" else "tutoring"
+    worksheet.stage = "explaining"
+    worksheet.error_code = worksheet.failed_phase = None
+    db.execute(delete(Turn).where(Turn.worksheet_id == worksheet.id))
+    db.execute(delete(Mistake).where(Mistake.worksheet_id == worksheet.id))
+    db.execute(delete(Board).where(Board.worksheet_id == worksheet.id))
+    kind = boards.kind_for(worksheet.analysis)
+    if kind:
+        db.add(Board(worksheet_id=worksheet.id, kind=kind))
+    db.commit()
+    if kind:
+        submit(boards.prepare, worksheet.id)
+    submit(explain_working, worksheet.id)
+
+
+def _explain_working(db: Session, worksheet: Worksheet) -> None:
+    analysis = worksheet.analysis
+    if analysis is None:
+        return
+    lines = [step["text"] for step in worksheet.steps]
+    explanation = explain(db, get_gemini(), worksheet.problem_text, lines, analysis)
+
+    # The student may have corrected a line meanwhile. Then this explanation is about something they did not write.
+    db.expire_all()
+    if worksheet.stage != "explaining" or worksheet.analysis != analysis:
+        return
     worksheet.analysis = {
-        **analysis.as_json(),
+        **analysis,
         "headline": explanation.headline.model_dump(),
         "why": explanation.why.model_dump(),
         "hints": [hint.model_dump() for hint in explanation.hints],
     }
-    worksheet.hints_used = worksheet.attempts = 0
-    worksheet.solution = None
-    worksheet.status = "solved" if analysis.outcome == "correct" else "tutoring"
-    worksheet.stage = worksheet.error_code = worksheet.failed_phase = None
-    db.execute(delete(Turn).where(Turn.worksheet_id == worksheet.id))
-    db.execute(delete(Mistake).where(Mistake.worksheet_id == worksheet.id))
-    if analysis.outcome == "error":
-        _record_mistake(db, worksheet, analysis, explanation)
+    worksheet.stage = None
+    if analysis["outcome"] == "error":
+        _record_mistake(db, worksheet, explanation)
 
 
-def explain(db: Session, gemini: GeminiClient, problem_text: str, lines: list[str], analysis: Analysis) -> Explanation:
+def explain(
+    db: Session, gemini: GeminiClient, problem_text: str, lines: list[str], analysis: dict[str, Any]
+) -> Explanation:
     custom = db.scalars(select(Misconception).where(Misconception.builtin.is_(False)).limit(40)).all()
     known = {slug: entry[2] for slug, entry in MISCONCEPTIONS.items()} | {
         m.slug: f"{m.name['en']}. {m.description['en']}" for m in custom
@@ -160,27 +197,28 @@ def explain(db: Session, gemini: GeminiClient, problem_text: str, lines: list[st
         f"Findings: {_findings(analysis)}\n"
         "Misconceptions:\n" + "\n".join(f"- {slug}: {text}" for slug, text in known.items())
     )
+    db.commit()  # nothing may hold the database while the model is writing
     explanation = gemini.generate(Explanation, prompts.EXPLAIN, [request], thinking="low", temperature=0.4)
     if explanation.misconception not in known and not (explanation.misconception == "new" and explanation.new_name):
-        explanation.misconception = "arithmetic_slip" if analysis.outcome == "error" else "none"
-    if analysis.outcome != "correct":
-        _seal(gemini, request, explanation, guard_for(problem_text, lines, analysis.as_json()), analysis.error_step)
+        explanation.misconception = "arithmetic_slip" if analysis["outcome"] == "error" else "none"
+    if analysis["outcome"] != "correct":
+        _seal(gemini, request, explanation, guard_for(problem_text, lines, analysis), analysis["error_step"])
     return explanation
 
 
-def _findings(analysis: Analysis) -> str:
-    if analysis.outcome == "correct":
+def _findings(analysis: dict[str, Any]) -> str:
+    if analysis["outcome"] == "correct":
         return "every line is right and the final answer is correct."
-    if analysis.outcome == "unfinished":
+    if analysis["outcome"] == "unfinished":
         return "every line so far is right, but the working stops before the final answer. Hints are for the next step."
-    source = "confirmed by the algebra system" if analysis.verified else "judged by reading, not by algebra"
+    source = "confirmed by the algebra system" if analysis["verified"] else "judged by reading, not by algebra"
     evidence = ""
-    for step in analysis.report["steps"]:
-        if step["index"] == analysis.error_step:
+    for step in analysis["report"]["steps"]:
+        if step["index"] == analysis["error_step"]:
             evidence = "; ".join(
                 f"{c['code']} {c['private'] or ''}".strip() for c in step["checks"] if c["verdict"] == "fail"
             )
-    return f"line {analysis.error_step} is the first wrong line ({source}). Evidence: {evidence or 'none'}."
+    return f"line {analysis['error_step']} is the first wrong line ({source}). Evidence: {evidence or 'none'}."
 
 
 def guard_for(problem_text: str, lines: list[str], analysis: dict[str, Any]) -> LeakGuard:
@@ -241,7 +279,8 @@ def _seal(
             hint.en, hint.hi = fallback["en"], fallback["hi"]
 
 
-def _record_mistake(db: Session, worksheet: Worksheet, analysis: Analysis, explanation: Explanation) -> None:
+def _record_mistake(db: Session, worksheet: Worksheet, explanation: Explanation) -> None:
+    analysis = worksheet.analysis or {}
     slug = explanation.misconception
     if slug == "none":
         slug = "arithmetic_slip"
@@ -259,11 +298,11 @@ def _record_mistake(db: Session, worksheet: Worksheet, analysis: Analysis, expla
             student_id=worksheet.student_id,
             class_id=worksheet.class_id,
             misconception_slug=slug,
-            step_index=analysis.error_step or 1,
+            step_index=analysis["error_step"] or 1,
             summary=explanation.teacher_summary.model_dump(),
-            subject=analysis.translation.subject,
-            topic=analysis.translation.topic,
-            verified=analysis.verified,
+            subject=worksheet.subject,
+            topic=worksheet.topic,
+            verified=analysis["verified"],
         )
     )
 

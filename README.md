@@ -8,17 +8,25 @@ Guru checks a student's working in maths and physics (Class 9 to 12 and JEE). It
 
 - Add a photo of the problem and of the working, or type either one. The student confirms what was read before anything is marked.
 - Each line is marked right, wrong, or following from an earlier mistake, and shows how it was checked.
-- Four hints go from a nudge to a similar worked example. Students can send a corrected line or ask a question at any time.
-- The solution stays locked until three tries or all four hints.
+- **After a mistake, a similar problem.** The whiteboard works a problem with other numbers up to the step that went wrong and leaves a gap. A scale or a road shows what each choice does. Then the student fixes their own line. If no sound similar problem can be made, four ordinary hints take its place.
+- **After a right answer, the red pen.** The whiteboard writes the solution out again with one line quietly broken. The student finds it and says why it is wrong, typed or spoken.
+- Students can send a corrected line or ask about any line, by typing or speaking in English or Hindi.
+- The solution stays locked until three tries or all the help has been used.
 - After finishing, students can practise the same skill on a new problem whose answer the algebra system has confirmed.
 - Explanations are in English or Hindi, and students can switch at any time.
 
 **For teachers**
 
 - Students join a class with a code or an invite link.
+- The class page counts how many answers were right, and how many of those the student could also explain.
 - Mistakes are grouped into misconceptions, with counts, students affected, and the change since the previous period.
 - Opening a misconception shows what students wrote and can draft a 10-minute reteach plan.
 - Filter by period and subject, see progress per student, and export to CSV.
+
+**Without an account**
+
+- "Try it now" opens a private guest student and guest teacher to switch between, in an example class with made-up classmates.
+- Five ready examples open at once and run to the end even when the language model is unavailable.
 
 ## How a line is judged
 
@@ -30,6 +38,8 @@ The language model never decides who is right. It translates the problem and eac
 4. Later lines are compared with what would follow from the mistake, so one slip is not marked twice.
 5. A line in other units, such as a lens problem in centimetres, is accepted if those units are consistent.
 
+The whiteboard follows the same rule. A broken line is shown only if SymPy finds that line false and every other line true, and a gap only if exactly one choice is right.
+
 If SymPy cannot check a problem, the result is labelled as the tutor's reading and not as confirmed. Text shown before the solution unlocks is also compared with SymPy's answer, and rewritten if it gives the answer away.
 
 ## Layout
@@ -38,7 +48,8 @@ If SymPy cannot check a problem, the result is labelled as the tutor's reading a
 backend/
   app/engine/    parser, solver, line checks and units; runs in a separate process with time limits
   app/gemini/    API client with key rotation, prompts, output schemas
-  app/tutor/     analysis, background jobs, hints and tries, answer leak guard
+  app/tutor/     analysis, whiteboards, background jobs, hints and tries, answer leak guard
+  app/examples/  ready problems and the example class for guests
   app/routers/   HTTP API
   migrations/    database schema
   tests/
@@ -79,7 +90,7 @@ The database is created and migrated when the backend starts.
 
 ### API keys
 
-Keys are read only by the backend and never reach the browser or the logs, which refer to them by number. Requests rotate through the keys. A key that is rate limited, out of quota or rejected is rested, and the next one is used. If a model is overloaded on every key, the next model takes over.
+Keys are read only by the backend and never reach the browser or the logs, which refer to them by number. Requests rotate through the keys. A key that is rate limited, out of quota or rejected is rested, and the next one is used. If a model is overloaded on every key, the next model takes over. If it is only slow, the next model is asked too after 6 seconds and the first answer is used.
 
 ## Tests and checks
 
@@ -104,4 +115,6 @@ The backend serves the built frontend, so only one process is needed. Put it beh
 - Run one backend process. Rate limits and background jobs live in memory.
 - There is no password reset, because no email provider is set up.
 - Geometry proofs, diagrams and some written arguments cannot be checked by algebra. They get a labelled opinion.
+- Speaking needs a microphone and HTTPS (or localhost). Recordings are sent to Gemini for transcription and are not stored.
+- Guest accounts are not cleaned up automatically.
 - Reading handwriting can go wrong, which is why students confirm the lines first.

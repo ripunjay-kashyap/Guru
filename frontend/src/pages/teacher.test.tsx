@@ -22,9 +22,11 @@ const board: ClassDashboard = {
   mistakes: 7,
   active_students: 2,
   solved_after_mistake: 3,
+  right: 2,
+  understood: 1,
   clusters: [cluster('unit_conversion', 'Unit conversion', { count: 5, previous: 2, students: 2 }), cluster('sign', 'Sign error', { count: 2, previous: 4 })],
   timeline: [{ day: '2026-12-15', count: 4 }, { day: '2026-12-16', count: 3 }],
-  roster: [{ id: 's1', name: 'Asha', joined_at: '2026-12-01T00:00:00Z', checked: 9, mistakes: 7, solved: 3, top_misconception: { en: 'Unit conversion' }, last_active: '2026-12-16T00:00:00Z' }],
+  roster: [{ id: 's1', name: 'Asha', joined_at: '2026-12-01T00:00:00Z', checked: 9, mistakes: 7, solved: 3, right: 2, understood: 1, top_misconception: { en: 'Unit conversion' }, last_active: '2026-12-16T00:00:00Z' }],
 }
 
 const detail: ClusterDetail = {
