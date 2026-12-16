@@ -1,6 +1,6 @@
 const en = {
   // Shared
-  appName: 'Guru',
+  appName: 'Clover',
   tagline: 'Find the line where it went wrong',
   signIn: 'Sign in',
   signUp: 'Create account',
@@ -82,12 +82,12 @@ const en = {
   // Landing
   heroTitle: 'Find the exact line where it went wrong.',
   heroBody:
-    'Take a photo of a maths or physics problem and your working. Guru checks every line with algebra, marks the first slip, and gives you hints until you fix it yourself.',
+    'Take a photo of a maths or physics problem and your working. Clover checks every line with algebra, marks the first slip, and gives you hints until you fix it yourself.',
   heroStudent: 'Check my working',
   heroTeacher: 'I teach a class',
   heroHave: 'Already have an account?',
   factAlgebraTitle: 'Checked by algebra',
-  factAlgebraBody: 'A computer algebra system tests each line. When it cannot, Guru tells you so.',
+  factAlgebraBody: 'A computer algebra system tests each line. When it cannot, Clover tells you so.',
   factHintsTitle: 'Hints before answers',
   factHintsBody: 'The solution stays closed until you have made 3 tries or used every hint.',
   factTeacherTitle: 'One view of the whole class',
@@ -107,7 +107,7 @@ const en = {
   passwordHint: 'At least 8 characters',
   classCode: 'Class code',
   classCodeHint: 'Optional. Your teacher has this.',
-  noAccount: 'New to Guru?',
+  noAccount: 'New to Clover?',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
 
@@ -283,7 +283,7 @@ const en = {
   verdictNotCounted: 'Not counted as a try',
   checkedByAlgebra: 'Checked by algebra',
   notByAlgebra: 'Not checked by algebra',
-  thinking: 'Guru is reading',
+  thinking: 'Clover is reading',
   solution: 'Solution',
   finalAnswer: 'Answer',
   takeaway: 'Remember',
@@ -387,7 +387,7 @@ const en = {
   crashBody: 'Your work is saved. Reload to carry on.',
   reload: 'Reload',
   errors: {
-    offline: 'Guru cannot be reached. Check your connection and try again.',
+    offline: 'Clover cannot be reached. Check your connection and try again.',
     ai_busy: 'The tutor is very busy right now. Please try again in a minute.',
     engine_busy: 'Checking took too long. Please try again.',
     refused: 'This content could not be read. Try a clearer photo of just the problem.',
@@ -415,7 +415,7 @@ const en = {
 export type Strings = typeof en
 
 const hi: Strings = {
-  appName: 'गुरु',
+  appName: 'क्लोवर',
   tagline: 'वह पंक्ति ढूँढिए जहाँ गलती हुई',
   signIn: 'साइन इन',
   signUp: 'खाता बनाइए',
@@ -496,12 +496,12 @@ const hi: Strings = {
 
   heroTitle: 'ठीक वही पंक्ति ढूँढिए जहाँ गलती हुई।',
   heroBody:
-    'गणित या भौतिकी के प्रश्न और अपने हल की फ़ोटो लीजिए। गुरु हर पंक्ति को बीजगणित से जाँचता है, पहली गलती पर निशान लगाता है, और संकेत देता है ताकि आप उसे खुद सुधारें।',
+    'गणित या भौतिकी के प्रश्न और अपने हल की फ़ोटो लीजिए। क्लोवर हर पंक्ति को बीजगणित से जाँचता है, पहली गलती पर निशान लगाता है, और संकेत देता है ताकि आप उसे खुद सुधारें।',
   heroStudent: 'मेरा हल जाँचिए',
   heroTeacher: 'मैं पढ़ाता/पढ़ाती हूँ',
   heroHave: 'पहले से खाता है?',
   factAlgebraTitle: 'बीजगणित से जाँच',
-  factAlgebraBody: 'कंप्यूटर बीजगणित हर पंक्ति को परखता है। जहाँ यह संभव न हो, गुरु साफ़ बता देता है।',
+  factAlgebraBody: 'कंप्यूटर बीजगणित हर पंक्ति को परखता है। जहाँ यह संभव न हो, क्लोवर साफ़ बता देता है।',
   factHintsTitle: 'उत्तर से पहले संकेत',
   factHintsBody: 'जब तक आप 3 कोशिशें न कर लें या सारे संकेत न देख लें, हल बंद रहता है।',
   factTeacherTitle: 'पूरी कक्षा एक नज़र में',
@@ -520,7 +520,7 @@ const hi: Strings = {
   passwordHint: 'कम से कम 8 अक्षर',
   classCode: 'कक्षा कोड',
   classCodeHint: 'ज़रूरी नहीं। यह आपके शिक्षक के पास है।',
-  noAccount: 'गुरु पर नए हैं?',
+  noAccount: 'क्लोवर पर नए हैं?',
   showPassword: 'पासवर्ड दिखाएँ',
   hidePassword: 'पासवर्ड छिपाएँ',
 
@@ -690,7 +690,7 @@ const hi: Strings = {
   verdictNotCounted: 'कोशिश में नहीं गिना गया',
   checkedByAlgebra: 'बीजगणित से जाँचा गया',
   notByAlgebra: 'बीजगणित से नहीं जाँचा गया',
-  thinking: 'गुरु पढ़ रहा है',
+  thinking: 'क्लोवर पढ़ रहा है',
   solution: 'हल',
   finalAnswer: 'उत्तर',
   takeaway: 'याद रखिए',
@@ -790,7 +790,7 @@ const hi: Strings = {
   crashBody: 'आपका काम सुरक्षित है। जारी रखने के लिए पेज फिर लोड कीजिए।',
   reload: 'फिर लोड करें',
   errors: {
-    offline: 'गुरु तक पहुँचा नहीं जा सका। इंटरनेट देखकर फिर कोशिश कीजिए।',
+    offline: 'क्लोवर तक पहुँचा नहीं जा सका। इंटरनेट देखकर फिर कोशिश कीजिए।',
     ai_busy: 'ट्यूटर अभी बहुत व्यस्त है। एक मिनट बाद फिर कोशिश कीजिए।',
     engine_busy: 'जाँच में बहुत समय लगा। फिर कोशिश कीजिए।',
     refused: 'यह सामग्री पढ़ी नहीं जा सकी। केवल प्रश्न की साफ़ फ़ोटो आज़माइए।',

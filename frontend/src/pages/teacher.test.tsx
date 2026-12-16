@@ -100,12 +100,19 @@ it('keeps students out of teacher pages and the other way round', async () => {
   expect(router.state.location.pathname).toBe('/')
 })
 
-it('toggles sample data on the teacher dashboard with chapters, queries, and class cards', async () => {
+it('toggles sample data on the teacher dashboard with chapters, queries, class cards, and sidebar banners/DPs', async () => {
   const { user } = openApp('/', { 'GET /me': () => teacher, 'GET /classes': () => [] })
+  const aside = screen.getByRole('complementary', { name: 'Clover' })
+  expect(within(aside).queryByRole('button', { name: 'Create a class' })).not.toBeInTheDocument()
+  expect(await within(screen.getByRole('main')).findByRole('button', { name: 'Create a class' })).toBeInTheDocument()
   const toggle = await screen.findByRole('switch', { name: 'Sample Data' })
   await user.click(toggle)
   expect(await screen.findByText('Quadratic Equations')).toBeInTheDocument()
   expect(screen.getByText('Asha Rao')).toBeInTheDocument()
-  expect(screen.getByText('MTH10B')).toBeInTheDocument()
-  expect(screen.getByText('34 students')).toBeInTheDocument()
+  const classesSection = screen.getByRole('region', { name: 'Your classes' })
+  expect(within(classesSection).getByText('MTH10B')).toBeInTheDocument()
+  expect(within(classesSection).getByText('34 students')).toBeInTheDocument()
+  expect(within(aside).getByText('Class 10-B: Mathematics')).toBeInTheDocument()
+  await user.click(within(aside).getByRole('button', { name: 'Collapse sidebar' }))
+  expect(within(aside).getByRole('link', { name: 'Class 10-B: Mathematics' })).toBeInTheDocument()
 })

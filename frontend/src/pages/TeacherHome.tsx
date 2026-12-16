@@ -4,9 +4,9 @@ import { useMemo, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, Dialog, ErrorNote, Field, LoadFailure, Loading, Skeleton } from '../components/ui'
 import { api } from '../lib/api'
-import { BANNER_THEMES, initials } from '../lib/classrooms'
+import { BANNER_THEMES, initials, SAMPLE_TEACHER_CLASSES } from '../lib/classrooms'
 import { useLanguage } from '../lib/language'
-import { useTitle } from '../lib/session'
+import { useSampleMode, useTitle } from '../lib/session'
 import type { Bilingual, TeacherClass } from '../lib/types'
 
 interface SampleChapterGap {
@@ -97,38 +97,11 @@ const SAMPLE_QUERIES: SampleStudentQuery[] = [
   },
 ]
 
-const SAMPLE_TEACHER_CLASSES: TeacherClass[] = [
-  {
-    id: 'sample-c1',
-    name: 'Class 10-B: Mathematics',
-    join_code: 'MTH10B',
-    students: 34,
-    mistakes_this_week: 14,
-    top_misconception: { en: 'Sign flip across =', hi: 'बराबर के पार चिह्न गलती' },
-  },
-  {
-    id: 'sample-c2',
-    name: 'Class 10-B: Physics',
-    join_code: 'PHY10B',
-    students: 31,
-    mistakes_this_week: 11,
-    top_misconception: { en: 'Unit conversion (km/h to m/s)', hi: 'इकाई रूपांतरण (km/h से m/s)' },
-  },
-  {
-    id: 'sample-c3',
-    name: 'Class 10-B: Chemistry',
-    join_code: 'CHM10B',
-    students: 29,
-    mistakes_this_week: 3,
-    top_misconception: { en: 'Stoichiometric ratio', hi: 'रससमीकरण अनुपात' },
-  },
-]
-
 export function TeacherHome() {
   const { t, pick } = useLanguage()
   useTitle(t.yourClassesTitle)
   const [creating, setCreating] = useState(false)
-  const [sampleMode, setSampleMode] = useState(false)
+  const [sampleMode, setSampleMode] = useSampleMode()
   const [classQuery, setClassQuery] = useState('')
   const classes = useQuery({ queryKey: ['classes'], queryFn: api.classes, staleTime: 0 })
 
@@ -261,25 +234,39 @@ export function TeacherHome() {
             </div>
           ) : (
             <ul className="mt-4 space-y-4">
-              {chapterGaps.map((item) => (
-                <li key={item.id}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-medium text-ink-3">{item.subject}</p>
-                      <p className="truncate text-[0.9375rem] font-semibold text-ink">{item.chapter}</p>
+              {chapterGaps.map((item) => {
+                const minAccuracy = Math.min(...chapterGaps.map((c) => c.accuracy))
+                const needsWork =
+                  item.accuracy < 65 || (chapterGaps.length > 1 && item.accuracy === minAccuracy && minAccuracy < 100)
+                return (
+                  <li key={item.id}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-ink-3">{item.subject}</p>
+                        <p className="truncate text-[0.9375rem] font-semibold text-ink">{item.chapter}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                            needsWork ? 'bg-red-wash text-red' : 'bg-[var(--apple-blue-wash)] text-[var(--apple-blue)]'
+                          }`}
+                        >
+                          {item.accuracy}%
+                        </span>
+                        <p className="mt-0.5 text-[0.75rem] text-ink-3">{t.studentsStruggling(item.students)}</p>
+                      </div>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <span className="rounded-full bg-red-wash px-2.5 py-0.5 text-xs font-semibold text-red tabular-nums">
-                        {item.accuracy}%
-                      </span>
-                      <p className="mt-0.5 text-[0.75rem] text-ink-3">{t.studentsStruggling(item.students)}</p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sunk">
+                      <div
+                        className={`h-full rounded-full transition-[width] duration-300 ${
+                          needsWork ? 'bg-red' : 'bg-[var(--apple-blue)]'
+                        }`}
+                        style={{ width: `${item.accuracy}%` }}
+                      />
                     </div>
-                  </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sunk">
-                    <div className="h-full rounded-full bg-fg transition-[width] duration-300" style={{ width: `${item.accuracy}%` }} />
-                  </div>
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </section>

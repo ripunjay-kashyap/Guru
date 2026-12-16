@@ -1,13 +1,14 @@
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
-import { AlertTriangle, BookOpen, CheckCircle2, Clock, ListTodo, Search, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, BookOpen, CheckCircle2, Clock, ListTodo, Search, Sparkles, UserPlus, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MathText } from '../components/MathText'
-import { Button, Confirm, LoadFailure, Skeleton } from '../components/ui'
+import { JoinClassDialog } from '../components/Shell'
+import { Button, Confirm, LoadFailure, PerformanceBarChart } from '../components/ui'
 import { api } from '../lib/api'
 import { BANNER_THEMES, initials, SAMPLE_CLASSROOMS } from '../lib/classrooms'
 import { useLanguage } from '../lib/language'
-import { useEnter, useTitle } from '../lib/session'
+import { useEnter, useSampleMode, useTitle } from '../lib/session'
 import type { Bilingual, Me, WorksheetStatus } from '../lib/types'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -70,7 +71,8 @@ export function StudentHomePage({ me }: { me: Me }) {
   const { t, pick, date, language } = useLanguage()
   useTitle(t.overview)
   const [leaving, setLeaving] = useState<Me['classes'][number] | null>(null)
-  const [sampleMode, setSampleMode] = useState(false)
+  const [sampleMode, setSampleMode] = useSampleMode()
+  const [joinOpen, setJoinOpen] = useState(false)
   const [classQuery, setClassQuery] = useState('')
   const [now] = useState(() => Date.now())
   const enter = useEnter()
@@ -231,31 +233,39 @@ export function StudentHomePage({ me }: { me: Me }) {
 
   return (
     <div className="space-y-6">
-      {/* Greeting row + Sample Data pill switch */}
+      {/* Greeting row + Sample Data pill switch + Join class */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1 pb-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.hello(me.name.split(' ')[0] ?? me.name)}</h1>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={sampleMode}
-          onClick={() => setSampleMode((on) => !on)}
-          className="pressable inline-flex items-center gap-2.5 rounded-full border border-line bg-sheet px-3.5 py-1.5 text-[0.875rem] font-medium text-ink shadow-[0_1px_2px_rgba(29,29,31,0.04)] transition-colors hover:border-ink-3"
-        >
-          <span>{t.sampleData}</span>
-          <span
-            aria-hidden
-            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-              sampleMode ? 'bg-fg' : 'bg-sunk ring-1 ring-line'
-            }`}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={sampleMode}
+            onClick={() => setSampleMode((on) => !on)}
+            className="pressable inline-flex items-center gap-2.5 rounded-full border border-line bg-sheet px-3.5 py-1.5 text-[0.875rem] font-medium text-ink shadow-[0_1px_2px_rgba(29,29,31,0.04)] transition-colors hover:border-ink-3"
           >
+            <span>{t.sampleData}</span>
             <span
-              className={`size-3.5 rounded-full transition-transform ${
-                sampleMode ? 'translate-x-[1.125rem] bg-on-fg' : 'translate-x-[0.2rem] bg-ink-3'
+              aria-hidden
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                sampleMode ? 'bg-fg' : 'bg-sunk ring-1 ring-line'
               }`}
-            />
-          </span>
-        </button>
+            >
+              <span
+                className={`size-3.5 rounded-full transition-transform ${
+                  sampleMode ? 'translate-x-[1.125rem] bg-on-fg' : 'translate-x-[0.2rem] bg-ink-3'
+                }`}
+              />
+            </span>
+          </button>
+          <Button small onClick={() => setJoinOpen(true)}>
+            <UserPlus aria-hidden className="size-4" />
+            {t.joinClass}
+          </Button>
+        </div>
       </div>
+
+      <JoinClassDialog open={joinOpen} onClose={() => setJoinOpen(false)} />
 
       {/* Top 4 KPI Cards */}
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -485,8 +495,15 @@ function PerformanceCard({
   retry: () => void
 }) {
   const { t } = useLanguage()
-  const [active, setActive] = useState<number | null>(null)
   const maxTotal = Math.max(1, ...buckets.map((b) => b.total))
+  const bars = buckets.map((bucket) => ({
+    id: bucket.label,
+    label: bucket.label,
+    trackHeight: Math.max(18, Math.round((bucket.total / maxTotal) * 100)),
+    fillPercent: bucket.total > 0 ? Math.round((bucket.solved / bucket.total) * 100) : 0,
+    tooltipPrimary: `${bucket.solved}/${bucket.total}`,
+    tooltipSecondary: t.problemsSolvedLabel,
+  }))
 
   return (
     <section aria-labelledby="performance" className="flex min-h-[290px] flex-col rounded-[var(--radius-2xs)] border border-line bg-sheet p-5 shadow-[var(--shadow-xs)]">
@@ -495,60 +512,8 @@ function PerformanceCard({
       </h2>
       {error ? (
         <LoadFailure error={error} retry={retry} />
-      ) : loading ? (
-        <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
-      ) : buckets.length === 0 ? (
-        <div className="relative mt-4 flex flex-1 flex-col items-center justify-end py-4">
-          <div aria-hidden className="grid h-36 w-full grid-cols-5 items-end gap-3 px-2 opacity-40">
-            {[50, 72, 92, 62, 40].map((h, idx) => (
-              <div key={idx} className="flex h-full items-end">
-                <div className="w-full rounded-xl bg-sunk" style={{ height: `${h}%` }} />
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 text-center text-[0.875rem] text-ink-3">{t.performanceEmpty}</p>
-        </div>
       ) : (
-        <div className="mt-6 grid h-52 grid-cols-[repeat(auto-fit,minmax(0,1fr))] items-end gap-3">
-          {buckets.map((bucket, idx) => {
-            const trackHeight = Math.max(18, Math.round((bucket.total / maxTotal) * 100))
-            const fillHeight = bucket.total > 0 ? Math.round((bucket.solved / bucket.total) * 100) : 0
-            const isActive = active === idx
-            return (
-              <div
-                key={bucket.label}
-                onMouseEnter={() => setActive(idx)}
-                onMouseLeave={() => setActive(null)}
-                className="relative flex h-full flex-col items-center justify-end gap-2"
-              >
-                {isActive && (
-                  <div className="pointer-events-none absolute -top-2 z-10 rounded-xl border border-line bg-sheet px-2.5 py-1 text-xs whitespace-nowrap shadow-[var(--shadow-xs)]">
-                    <span className="font-semibold text-ink tabular-nums">
-                      {bucket.solved}/{bucket.total}
-                    </span>{' '}
-                    <span className="text-ink-3">{t.problemsSolvedLabel}</span>
-                  </div>
-                )}
-                <div className="flex h-40 w-full items-end">
-                  <div
-                    className={`relative flex w-full items-end overflow-hidden rounded-xl transition-colors ${
-                      isActive ? 'bg-pen-wash ring-1 ring-pen/30' : 'bg-sunk'
-                    }`}
-                    style={{ height: `${trackHeight}%` }}
-                  >
-                    {fillHeight > 0 && (
-                      <div
-                        className={`w-full rounded-t-xl transition-all ${isActive ? 'bg-fg' : 'bg-fg/80'}`}
-                        style={{ height: `${fillHeight}%` }}
-                      />
-                    )}
-                  </div>
-                </div>
-                <span className="w-full truncate text-center text-xs font-medium text-ink-3">{bucket.label}</span>
-              </div>
-            )
-          })}
-        </div>
+        <PerformanceBarChart bars={bars} loading={loading} emptyText={t.performanceEmpty} />
       )}
     </section>
   )

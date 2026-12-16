@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { createContext, useContext, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { api, ApiError } from './api'
 import { useLanguage } from './language'
 import type { Language, Me, Role } from './types'
@@ -91,6 +91,19 @@ export function useAutoEnterRole(role: Role, active: boolean) {
   }, [active, role, mutate, isPending, isError, isSuccess])
 
   return { error: mutation.error, retry: () => mutate(role) }
+}
+
+type SampleModeTuple = [boolean, Dispatch<SetStateAction<boolean>>]
+
+const SampleModeContext = createContext<SampleModeTuple | null>(null)
+
+export const SampleModeProvider = SampleModeContext.Provider
+
+/** Shares the "Sample Data" toggle state between Shell's sidebar and the active Home view. */
+export function useSampleMode(): SampleModeTuple {
+  const ctx = useContext(SampleModeContext)
+  const local = useState(false)
+  return ctx ?? local
 }
 
 export function useTitle(title: string | undefined) {

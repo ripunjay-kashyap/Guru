@@ -1,4 +1,4 @@
-import type { Bilingual } from './types'
+import type { Bilingual, TeacherClass } from './types'
 
 export const BANNER_THEMES = [
   'bg-gradient-to-br from-[#1D1D1F] via-[#2A2D38] to-[#3B4256]',
@@ -108,5 +108,32 @@ export const SAMPLE_CLASSROOMS: SampleClassroom[] = [
       hi: 'रससमीकरणमिति, मोल अवधारणा और रासायनिक समीकरण संतुलन।',
     },
     assignments: [],
+  },
+]
+
+export const SAMPLE_TEACHER_CLASSES: TeacherClass[] = [
+  {
+    id: 'sample-c1',
+    name: 'Class 10-B: Mathematics',
+    join_code: 'MTH10B',
+    students: 34,
+    mistakes_this_week: 14,
+    top_misconception: { en: 'Sign flip across =', hi: 'बराबर के पार चिह्न गलती' },
+  },
+  {
+    id: 'sample-c2',
+    name: 'Class 10-B: Physics',
+    join_code: 'PHY10B',
+    students: 31,
+    mistakes_this_week: 11,
+    top_misconception: { en: 'Unit conversion (km/h to m/s)', hi: 'इकाई रूपांतरण (km/h से m/s)' },
+  },
+  {
+    id: 'sample-c3',
+    name: 'Class 10-B: Chemistry',
+    join_code: 'CHM10B',
+    students: 29,
+    mistakes_this_week: 3,
+    top_misconception: { en: 'Stoichiometric ratio', hi: 'रससमीकरण अनुपात' },
   },
 ]

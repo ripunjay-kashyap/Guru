@@ -1,19 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Camera, FolderPlus, LayoutDashboard, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, UserPlus, X } from 'lucide-react'
-import { useState, type SyntheticEvent } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { LayoutDashboard, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-react'
+import { useMemo, useState, type SyntheticEvent } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { api } from '../lib/api'
+import { BANNER_THEMES, initials, SAMPLE_CLASSROOMS, SAMPLE_TEACHER_CLASSES } from '../lib/classrooms'
 import { useLanguage } from '../lib/language'
-import { AUTH_HIDDEN, enterRoleSession, getSavedMode, useEnter, useMe } from '../lib/session'
+import { AUTH_HIDDEN, enterRoleSession, getSavedMode, SampleModeProvider, useEnter, useMe } from '../lib/session'
 import type { Role } from '../lib/types'
+import { CloverSplash, runCloverTransition } from '../lib/cloverAnimation'
 import { Button, buttonClass, Dialog, ErrorNote, Field, Segmented, Spinner } from './ui'
 
+/** Clover emblem matching desktop light/dark theme via crossfaded PNG sprites. */
 export function BrandMark({ className = 'size-8' }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 32 32" className={`${className} shrink-0 rounded-xl bg-sheet shadow-[0_0_0_1px_var(--line)]`}>
-      <path d="M9 0v32" className="stroke-margin" strokeWidth="1.5" />
-      <path d="M12 17.500c2 1.400 3.400 3.200 4.600 5.800C18.600 16 21.800 11 27 7" fill="none" className="stroke-pen" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span aria-hidden className={`brand-mark ${className}`}>
+      <img src="/logo-dark.png" alt="" className="brand-img brand-img-dark" />
+      <img src="/logo.png" alt="" className="brand-img brand-img-light" />
+    </span>
   )
 }
 
@@ -21,23 +24,21 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
       <BrandMark />
-      <span>
-        Guru <span lang="hi" className="font-medium text-ink-3">गुरु</span>
-      </span>
+      <span>Clover</span>
     </span>
   )
 }
 
 export function Shell() {
-  const { t, language, setLanguage } = useLanguage()
+  const { t, pick, language, setLanguage } = useLanguage()
   const { data: me } = useMe()
   const enter = useEnter()
   const navigate = useNavigate()
   const location = useLocation()
-  const [joinOpen, setJoinOpen] = useState(false)
-  const [createOpen, setCreateOpen] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const sampleState = useState(false)
+  const [sampleMode] = sampleState
 
   const signOut = useMutation({
     mutationFn: api.signOut,
@@ -59,11 +60,42 @@ export function Shell() {
   const teacherClasses = useQuery({
     queryKey: ['classes'],
     queryFn: api.classes,
-    enabled: false,
+    enabled: activeMode === 'teacher',
   })
 
+  const sidebarClasses = useMemo(() => {
+    if (activeMode === 'student') {
+      if (sampleMode) {
+        return SAMPLE_CLASSROOMS.map((item) => ({
+          id: item.id,
+          name: pick(item.name),
+          subtitle: item.teacher,
+          dp: initials(item.teacher),
+          banner: item.banner,
+          to: `/classroom/${item.id}`,
+        }))
+      }
+      return (me?.classes ?? []).map((item, idx) => ({
+        id: item.id,
+        name: item.name,
+        subtitle: item.teacher,
+        dp: initials(item.teacher),
+        banner: BANNER_THEMES[idx % BANNER_THEMES.length] ?? '',
+        to: `/classroom/${item.id}`,
+      }))
+    }
+    const items = sampleMode ? SAMPLE_TEACHER_CLASSES : (teacherClasses.data ?? [])
+    return items.map((item, idx) => ({
+      id: item.id,
+      name: item.name,
+      subtitle: item.join_code,
+      dp: initials(item.name),
+      banner: BANNER_THEMES[idx % BANNER_THEMES.length] ?? '',
+      to: sampleMode ? '/' : `/class/${item.id}`,
+    }))
+  }, [activeMode, sampleMode, me?.classes, teacherClasses.data, pick])
+
   const isOverview = location.pathname === '/'
-  const isNew = location.pathname === '/new'
 
   const sidebarItemClass = (active: boolean, isCollapsed: boolean) =>
     `pressable flex items-center rounded-full font-medium transition-colors ${
@@ -78,7 +110,7 @@ export function Shell() {
             <BrandMark className="size-8" />
             <div className="min-w-0">
               <p className="truncate text-[0.9375rem] font-semibold text-ink">
-                Guru <span lang="hi" className="font-normal text-ink-3">गुरु</span>
+                {t.appName}
               </p>
               <p className="truncate text-xs text-ink-3">{activeMode === 'teacher' ? t.workspaceTeacher : t.workspaceStudent}</p>
             </div>
@@ -117,88 +149,61 @@ export function Shell() {
           <LayoutDashboard aria-hidden className="size-4 shrink-0" />
           {!isCollapsed && <span>{activeMode === 'teacher' ? t.classesNav : t.overview}</span>}
         </Link>
-        {activeMode === 'student' ? (
-          <>
-            <Link
-              to="/new"
-              onClick={() => setMobileMenu(false)}
-              title={t.newProblem}
-              aria-label={t.newProblem}
-              className={sidebarItemClass(isNew, isCollapsed)}
-            >
-              <Camera aria-hidden className="size-4 shrink-0" />
-              {!isCollapsed && <span>{t.newProblem}</span>}
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenu(false)
-                setJoinOpen(true)
-              }}
-              title={t.joinClass}
-              aria-label={t.joinClass}
-              className={sidebarItemClass(joinOpen, isCollapsed)}
-            >
-              <UserPlus aria-hidden className="size-4 shrink-0" />
-              {!isCollapsed && <span>{t.joinClass}</span>}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenu(false)
-              setCreateOpen(true)
-            }}
-            title={t.createClass}
-            aria-label={t.createClass}
-            className={sidebarItemClass(createOpen, isCollapsed)}
-          >
-            <FolderPlus aria-hidden className="size-4 shrink-0" />
-            {!isCollapsed && <span>{t.createClass}</span>}
-          </button>
-        )}
       </nav>
 
-      {!isCollapsed && activeMode === 'student' && me && me.classes.length > 0 && (
-        <div className="mt-6 border-t border-line pt-4">
-          <p className="px-3 text-xs font-semibold tracking-wide text-ink-3 uppercase">{t.yourClasses}</p>
-          <ul className="mt-2 space-y-1">
-            {me.classes.map((item) => (
-              <li key={item.id}>
+      {sidebarClasses.length > 0 &&
+        (isCollapsed ? (
+          <div className="mt-4 flex flex-col items-center gap-2 border-t border-line pt-3">
+            {sidebarClasses.map((item) => {
+              const active = item.to !== '/' && location.pathname === item.to
+              return (
                 <Link
-                  to="/"
+                  key={item.id}
+                  to={item.to}
                   onClick={() => setMobileMenu(false)}
-                  className="flex items-center gap-2.5 rounded-full px-3 py-1.5 text-[0.875rem] text-ink-2 hover:bg-pen-wash hover:text-ink"
+                  title={item.name}
+                  aria-label={item.name}
+                  className={`pressable grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold text-white shadow-xs transition-transform hover:scale-105 ${item.banner} ${
+                    active ? 'ring-2 ring-fg ring-offset-2 ring-offset-header-bg' : ''
+                  }`}
                 >
-                  <BookOpen aria-hidden className="size-3.5 shrink-0 text-ink-3" />
-                  <span className="truncate">{item.name}</span>
+                  {item.dp}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {!isCollapsed && activeMode === 'teacher' && teacherClasses.data && teacherClasses.data.length > 0 && (
-        <div className="mt-6 border-t border-line pt-4">
-          <p className="px-3 text-xs font-semibold tracking-wide text-ink-3 uppercase">{t.classesNav}</p>
-          <ul className="mt-2 space-y-1">
-            {teacherClasses.data.map((item) => (
-              <li key={item.id}>
-                <Link
-                  to={`/class/${item.id}`}
-                  onClick={() => setMobileMenu(false)}
-                  className={sidebarItemClass(location.pathname === `/class/${item.id}`, false)}
-                >
-                  <BookOpen aria-hidden className="size-3.5 shrink-0" />
-                  <span className="truncate">{item.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+              )
+            })}
+          </div>
+        ) : (
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="px-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">
+              {activeMode === 'teacher' ? t.classesNav : t.yourClasses}
+            </p>
+            <ul className="mt-2.5 space-y-2">
+              {sidebarClasses.map((item) => {
+                const active = item.to !== '/' && location.pathname === item.to
+                return (
+                  <li key={item.id}>
+                    <Link
+                      to={item.to}
+                      onClick={() => setMobileMenu(false)}
+                      className={`pressable relative flex items-center gap-2.5 overflow-hidden rounded-2xl p-2.5 text-white shadow-xs transition-transform hover:scale-[1.01] ${item.banner} ${
+                        active ? 'ring-2 ring-fg ring-offset-2 ring-offset-header-bg' : ''
+                      }`}
+                    >
+                      <span aria-hidden className="pointer-events-none absolute -top-6 -right-6 size-16 rounded-full bg-white/10" />
+                      <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-black/35 text-[0.6875rem] font-semibold text-white ring-1 ring-white/50">
+                        {item.dp}
+                      </span>
+                      <div className="relative min-w-0">
+                        <p className="truncate text-[0.8125rem] leading-tight font-semibold text-white">{item.name}</p>
+                        <p className="truncate text-[0.6875rem] text-white/80">{item.subtitle}</p>
+                      </div>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
 
       <div className="mt-auto space-y-3 border-t border-line pt-4">
         {isCollapsed ? (
@@ -293,7 +298,9 @@ export function Shell() {
   )
 
   return (
-    <div className="min-h-dvh w-full bg-page-bg text-text-primary">
+    <SampleModeProvider value={sampleState}>
+      <div className="min-h-dvh w-full bg-page-bg text-text-primary">
+      <CloverSplash />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-sheet focus:px-4 focus:py-2">
         {t.skipToContent}
       </a>
@@ -335,34 +342,6 @@ export function Shell() {
                 <Wordmark />
               </Link>
             </div>
-            <div className="flex items-center gap-1.5">
-              {activeMode === 'student' ? (
-                <>
-                  <Link to="/new" aria-label={t.newProblem} title={t.newProblem} className="pressable grid size-9 place-items-center rounded-full bg-fg text-on-fg">
-                    <Camera aria-hidden className="size-4" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setJoinOpen(true)}
-                    aria-label={t.joinClass}
-                    title={t.joinClass}
-                    className="pressable grid size-9 place-items-center rounded-full border border-line bg-sheet text-fg"
-                  >
-                    <UserPlus aria-hidden className="size-4" />
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(true)}
-                  aria-label={t.createClass}
-                  title={t.createClass}
-                  className="pressable grid size-9 place-items-center rounded-full bg-fg text-on-fg"
-                >
-                  <FolderPlus aria-hidden className="size-4" />
-                </button>
-              )}
-            </div>
           </div>
 
           <main id="main" className="w-full flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-8">
@@ -372,14 +351,13 @@ export function Shell() {
         </div>
       </div>
 
-      <JoinClassDialog open={joinOpen} onClose={() => setJoinOpen(false)} />
-      <CreateClassDialog open={createOpen} onClose={() => setCreateOpen(false)} />
       <ScrollRestoration />
-    </div>
+      </div>
+    </SampleModeProvider>
   )
 }
 
-function JoinClassDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function JoinClassDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLanguage()
   const enter = useEnter()
   const [code, setCode] = useState('')
@@ -422,54 +400,24 @@ function JoinClassDialog({ open, onClose }: { open: boolean; onClose: () => void
   )
 }
 
-function CreateClassDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useLanguage()
-  const client = useQueryClient()
-  const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const create = useMutation({
-    mutationFn: api.createClass,
-    onSuccess: (item) => {
-      void client.invalidateQueries({ queryKey: ['classes'] })
-      setName('')
-      onClose()
-      void navigate(`/class/${item.id}`)
-    },
-  })
-  const submit = (event: SyntheticEvent) => {
-    event.preventDefault()
-    if (name.trim()) create.mutate(name)
-  }
-  return (
-    <Dialog open={open} onClose={onClose} title={t.createClass}>
-      <form onSubmit={submit}>
-        <Field label={t.className} value={name} onChange={(event) => setName(event.target.value)} placeholder={t.classNamePlaceholder} maxLength={80} autoFocus />
-        <ErrorNote error={create.error} className="mt-3" />
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            {t.cancel}
-          </Button>
-          <Button type="submit" busy={create.isPending} disabled={!name.trim()}>
-            {t.create}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
-  )
-}
-
 function ThemeToggle() {
   const { t } = useLanguage()
-  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark')
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
   const toggle = () => {
-    const next = dark ? 'light' : 'dark'
-    document.documentElement.dataset.theme = next
-    try {
-      localStorage.setItem('guru-theme', next)
-    } catch {
-      // The choice still applies to this visit.
-    }
-    setDark(!dark)
+    const currentlyDark = document.documentElement.dataset.theme === 'dark'
+    const next = currentlyDark ? 'light' : 'dark'
+    // Light mode drops black clovers (`useDarkLeaves = true`); dark mode drops white clovers (`false`).
+    const useDarkLeaves = !currentlyDark
+    runCloverTransition(() => {
+      document.documentElement.dataset.theme = next
+      try {
+        localStorage.setItem('clover-theme', next)
+        localStorage.setItem('guru-theme', next)
+      } catch {
+        // The choice still applies to this visit.
+      }
+      setDark(next === 'dark')
+    }, useDarkLeaves)
   }
   const label = dark ? t.switchToLight : t.switchToDark
   return (
