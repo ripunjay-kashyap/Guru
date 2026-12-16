@@ -142,16 +142,6 @@ npm install
 npm run dev
 ```
 
-### 3. Production Deployment (Modal + Vercel)
-- **Backend (Modal):**
-  1. Create a Modal secret named `guru-env` with `GEMINI_API_KEY`, `GEMINI_MODELS`, `DATABASE_URL=sqlite:////data/guru.db`, `SQLITE_JOURNAL_MODE=DELETE`, `COOKIE_SECURE=true`, and `ALLOWED_ORIGINS=https://*.vercel.app`.
-  2. Deploy: `modal deploy backend/modal_app.py`
-- **Frontend (Vercel):**
-  1. Point the `/api/:path*` rewrite in [frontend/vercel.json](frontend/vercel.json) to your Modal web endpoint.
-  2. Deploy: `cd frontend && npx vercel --prod`
-
-*Single-process self-hosting:* FastAPI automatically serves `frontend/dist` when built (`cd frontend && npm ci && npm run build`, then start Uvicorn with `COOKIE_SECURE=true`).
-
 ---
 
 ## Tests & Verification
@@ -186,3 +176,10 @@ frontend/
   src/components/     Whiteboard, Red Pen, Balance Scale, Cyclist Road, Assignments, Charts
   src/lib/            API client, KaTeX formatting, complete EN/HI translations
 ```
+
+---
+
+## Team
+
+- **Ripunjay Kashyap** — Backend, AI works, Deployment
+- **Akhil Biju** — Product design and Frontend
