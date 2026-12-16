@@ -181,5 +181,5 @@ frontend/
 
 ## Team
 
-- **Ripunjay Kashyap** — Backend, AI works, Deployment
-- **Akhil Biju** — Product design and Frontend
+- **Ripunjay Kashyap** — Backend Architecture, AI & Symbolic Verification Engine, Cloud Deployment
+- **Akhil Biju** — Product Design & Frontend Engineering
