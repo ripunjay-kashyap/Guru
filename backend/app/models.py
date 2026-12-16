@@ -1,5 +1,5 @@
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -52,6 +52,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(10))
     language: Mapped[str] = mapped_column(String(2), default="en")
     password_hash: Mapped[str] = mapped_column(String(200))
+    guest_key: Mapped[str | None] = mapped_column(String(32), index=True)
+    """Shared by the student and the teacher that one visitor can try without signing up. Null for real accounts."""
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
@@ -88,6 +90,21 @@ class Enrollment(Base):
     classroom: Mapped[Classroom] = relationship()
 
 
+class Assignment(Base):
+    """One problem that a teacher has set for a class. Its answer is never shown to the students."""
+
+    __tablename__ = "assignments"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    class_id: Mapped[str] = mapped_column(ForeignKey("classrooms.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    problem_text: Mapped[str] = mapped_column(Text)
+    due_on: Mapped[date | None]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+    classroom: Mapped[Classroom] = relationship()
+
+
 class Image(Base):
     __tablename__ = "images"
 
@@ -107,6 +124,7 @@ class Worksheet(Base):
     class_id: Mapped[str | None] = mapped_column(ForeignKey("classrooms.id", ondelete="SET NULL"), index=True)
     parent_id: Mapped[str | None] = mapped_column(ForeignKey("worksheets.id", ondelete="SET NULL"))
     """The worksheet this one is a follow-up practice problem for."""
+    assignment_id: Mapped[str | None] = mapped_column(ForeignKey("assignments.id"))
 
     status: Mapped[str] = mapped_column(String(12))
     """reading -> review -> checking -> tutoring -> solved | revealed. `failed` can be retried."""
@@ -121,6 +139,8 @@ class Worksheet(Base):
     subject: Mapped[str | None] = mapped_column(String(10))
     topic: Mapped[str | None] = mapped_column(String(40))
 
+    example: Mapped[str | None] = mapped_column(String(20))
+    """Set when this was made from the ready examples instead of being checked live, see `app.examples`."""
     analysis: Mapped[dict[str, Any] | None]
     solution: Mapped[dict[str, Any] | None]
     hints_used: Mapped[int] = mapped_column(default=0)
@@ -132,9 +152,14 @@ class Worksheet(Base):
 
     student: Mapped[User] = relationship()
     classroom: Mapped[Classroom | None] = relationship()
+    assignment: Mapped[Assignment | None] = relationship()
     turns: Mapped[list["Turn"]] = relationship(order_by="Turn.position", cascade="all, delete-orphan")
+    board: Mapped["Board | None"] = relationship(cascade="all, delete-orphan")
 
-    __table_args__ = (Index("ix_worksheets_student_created", "student_id", "created_at"),)
+    __table_args__ = (
+        Index("ix_worksheets_student_created", "student_id", "created_at"),
+        Index("ix_worksheets_assignment_student", "assignment_id", "student_id", unique=True),
+    )
 
 
 class Turn(Base):
@@ -153,6 +178,26 @@ class Turn(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
 
     __table_args__ = (UniqueConstraint("worksheet_id", "position"),)
+
+
+class Board(Base):
+    """The whiteboard beside a checked problem: a broken copy of a right answer, or a similar problem to learn from."""
+
+    __tablename__ = "boards"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    worksheet_id: Mapped[str] = mapped_column(ForeignKey("worksheets.id", ondelete="CASCADE"), unique=True)
+    kind: Mapped[str] = mapped_column(String(8))
+    """redpen | twin"""
+    status: Mapped[str] = mapped_column(String(10), default="preparing")
+    """preparing -> ready, or none when nothing sound could be made"""
+    content: Mapped[dict[str, Any] | None]
+    """Everything that was prepared, including what the student has to find. Never sent as it is."""
+    progress: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    passed: Mapped[bool] = mapped_column(default=False)
+    """The student found the broken line and could say why it was wrong, or worked through the similar problem."""
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
 
 
 class Misconception(Base):

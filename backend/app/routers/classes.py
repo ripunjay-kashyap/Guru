@@ -1,13 +1,12 @@
 import csv
 import io
-import secrets
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import ColumnElement, and_, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.errors import not_found
@@ -29,7 +28,7 @@ from app.schemas import (
     TeacherClass,
     TopicCount,
 )
-from app.security import ai_limit, current_teacher
+from app.security import ai_limit, current_teacher, new_join_code
 from app.taxonomy import topic_name
 from app.tutor.turns import is_sound
 
@@ -40,20 +39,11 @@ Teacher = Annotated[User, Depends(current_teacher)]
 Days = Annotated[Literal["7", "30", "90", "all"], Query()]
 Subject = Annotated[Literal["all", "math", "physics"], Query()]
 
-# No 0/O or 1/I: codes get read off a board and typed on phones.
-_CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-_CHECKED = ("tutoring", "solved", "revealed")
+CHECKED = ("tutoring", "solved", "revealed")
 IST = timedelta(hours=5, minutes=30)
 
 
-def _new_code(db: Session) -> str:
-    while True:
-        code = "".join(secrets.choice(_CODE_LETTERS) for _ in range(6))
-        if db.scalar(select(Classroom).where(Classroom.join_code == code)) is None:
-            return code
-
-
-def _own(db: Session, teacher: User, class_id: str) -> Classroom:
+def own_class(db: Session, teacher: User, class_id: str) -> Classroom:
     classroom = db.get(Classroom, class_id)
     if classroom is None or classroom.teacher_id != teacher.id:
         raise not_found("class")
@@ -101,7 +91,7 @@ def list_classes(db: Db, teacher: Teacher) -> list[TeacherClass]:
 
 @router.post("", status_code=201)
 def create_class(body: ClassName, db: Db, teacher: Teacher) -> TeacherClass:
-    classroom = Classroom(teacher_id=teacher.id, name=body.name, join_code=_new_code(db))
+    classroom = Classroom(teacher_id=teacher.id, name=body.name, join_code=new_join_code(db))
     db.add(classroom)
     db.commit()
     return _summary(db, classroom)
@@ -109,7 +99,7 @@ def create_class(body: ClassName, db: Db, teacher: Teacher) -> TeacherClass:
 
 @router.patch("/{class_id}")
 def rename_class(class_id: str, body: ClassName, db: Db, teacher: Teacher) -> TeacherClass:
-    classroom = _own(db, teacher, class_id)
+    classroom = own_class(db, teacher, class_id)
     classroom.name = body.name
     db.commit()
     return _summary(db, classroom)
@@ -118,15 +108,15 @@ def rename_class(class_id: str, body: ClassName, db: Db, teacher: Teacher) -> Te
 @router.post("/{class_id}/code")
 def change_code(class_id: str, db: Db, teacher: Teacher) -> TeacherClass:
     """Stops the old code working, for when it has been shared too widely."""
-    classroom = _own(db, teacher, class_id)
-    classroom.join_code = _new_code(db)
+    classroom = own_class(db, teacher, class_id)
+    classroom.join_code = new_join_code(db)
     db.commit()
     return _summary(db, classroom)
 
 
 @router.delete("/{class_id}/students/{student_id}", status_code=204)
 def remove_student(class_id: str, student_id: str, db: Db, teacher: Teacher) -> None:
-    _own(db, teacher, class_id)
+    own_class(db, teacher, class_id)
     enrollment = db.get(Enrollment, (class_id, student_id))
     if enrollment is None:
         raise not_found("student")
@@ -139,7 +129,7 @@ def remove_student(class_id: str, student_id: str, db: Db, teacher: Teacher) -> 
 
 @router.get("/{class_id}/dashboard")
 def dashboard(class_id: str, db: Db, teacher: Teacher, days: Days = "30", subject: Subject = "all") -> Dashboard:
-    classroom = _own(db, teacher, class_id)
+    classroom = own_class(db, teacher, class_id)
     since = _since(days)
     mistakes = list(db.scalars(select(Mistake).where(_in_class(class_id, subject, since))))
     enrollments = list(
@@ -152,14 +142,14 @@ def dashboard(class_id: str, db: Db, teacher: Teacher, days: Days = "30", subjec
     )
     query = select(Worksheet).where(
         Worksheet.class_id == class_id,
-        Worksheet.status.in_(_CHECKED),
+        Worksheet.status.in_(CHECKED),
         Worksheet.student_id.in_([e.student_id for e in enrollments]),
     )
     if since:
         query = query.where(Worksheet.created_at >= since)
     if subject != "all":
         query = query.where(Worksheet.subject == subject)
-    worksheets = list(db.scalars(query))
+    worksheets = list(db.scalars(query.options(selectinload(Worksheet.board))))
     return Dashboard(
         id=classroom.id,
         name=classroom.name,
@@ -168,10 +158,20 @@ def dashboard(class_id: str, db: Db, teacher: Teacher, days: Days = "30", subjec
         mistakes=len(mistakes),
         active_students=len({w.student_id for w in worksheets}),
         solved_after_mistake=sum(m.worksheet.status == "solved" for m in mistakes),
+        right=sum(map(_was_right, worksheets)),
+        understood=sum(map(understood, worksheets)),
         clusters=_clusters(mistakes, _previous_counts(db, class_id, subject, days)),
         timeline=_timeline(mistakes, since),
         roster=[_roster_row(e, worksheets, mistakes) for e in enrollments],
     )
+
+
+def _was_right(worksheet: Worksheet) -> bool:
+    return bool(worksheet.analysis and worksheet.analysis["outcome"] == "correct")
+
+
+def understood(worksheet: Worksheet) -> bool:
+    return bool(_was_right(worksheet) and worksheet.board and worksheet.board.passed)
 
 
 def _previous_counts(db: Session, class_id: str, subject: str, days: str) -> Counter[str] | None:
@@ -229,6 +229,8 @@ def _roster_row(enrollment: Enrollment, worksheets: list[Worksheet], mistakes: l
         checked=len(own),
         mistakes=len(wrong),
         solved=sum(m.worksheet.status == "solved" for m in wrong),
+        right=sum(map(_was_right, own)),
+        understood=sum(map(understood, own)),
         top_misconception=next(m.misconception.name for m in wrong if m.misconception_slug == top[0][0])
         if top
         else None,
@@ -238,7 +240,7 @@ def _roster_row(enrollment: Enrollment, worksheets: list[Worksheet], mistakes: l
 
 @router.get("/{class_id}/export.csv")
 def export(class_id: str, db: Db, teacher: Teacher, days: Days = "30", subject: Subject = "all") -> Response:
-    classroom = _own(db, teacher, class_id)
+    classroom = own_class(db, teacher, class_id)
     rows = db.scalars(
         select(Mistake).where(_in_class(class_id, subject, _since(days))).order_by(Mistake.created_at.desc())
     )
@@ -297,7 +299,7 @@ def cluster(
     subject: Subject = "all",
     language: Literal["en", "hi"] = "en",
 ) -> ClusterDetail:
-    _own(db, teacher, class_id)
+    own_class(db, teacher, class_id)
     misconception = db.get(Misconception, slug)
     if misconception is None:
         raise not_found("misconception")
@@ -333,7 +335,7 @@ def _describe_plan(plan: ReteachPlan) -> ReteachOut:
 
 @router.post("/{class_id}/clusters/{slug}/reteach")
 def make_reteach_plan(class_id: str, slug: str, body: LanguageRequest, db: Db, teacher: Teacher) -> ReteachOut:
-    _own(db, teacher, class_id)
+    own_class(db, teacher, class_id)
     misconception = db.get(Misconception, slug)
     mistakes = _cluster_mistakes(db, class_id, slug, "all", "all")
     if misconception is None or not mistakes:

@@ -1,8 +1,10 @@
+import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Sheet } from '../components/Sheet'
-import { buttonClass } from '../components/ui'
+import { Button, buttonClass, ErrorNote } from '../components/ui'
+import { api } from '../lib/api'
 import { useLanguage } from '../lib/language'
-import { useTitle } from '../lib/session'
+import { useEnter, useTitle } from '../lib/session'
 
 const DEMO = [
   { text: '$2(x - 3) = 5x + 9$', mark: 'right' as const },
@@ -13,7 +15,9 @@ const DEMO = [
 ]
 
 export function Landing() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const enter = useEnter()
+  const guest = useMutation({ mutationFn: () => api.tryAsGuest(language), onSuccess: enter })
   useTitle(undefined)
   const facts = [
     [t.factAlgebraTitle, t.factAlgebraBody],
@@ -27,13 +31,17 @@ export function Landing() {
           <h1 className="text-[2.5rem] leading-[1.04] font-bold [font-stretch:88%] sm:text-6xl">{t.heroTitle}</h1>
           <p className="mt-5 max-w-[34rem] text-lg text-ink-2 sm:text-xl">{t.heroBody}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/signup?role=student" className={buttonClass()}>
+            <Button onClick={() => guest.mutate()} busy={guest.isPending}>
+              {t.heroGuest}
+            </Button>
+            <Link to="/signup?role=student" className={buttonClass('secondary')}>
               {t.heroStudent}
             </Link>
             <Link to="/signup?role=teacher" className={buttonClass('secondary')}>
               {t.heroTeacher}
             </Link>
           </div>
+          <ErrorNote error={guest.error} className="mt-4" />
           <p className="mt-5 text-ink-2">
             {t.heroHave}{' '}
             <Link to="/signin" className="font-semibold text-pen underline underline-offset-4">

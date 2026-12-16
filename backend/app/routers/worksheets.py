@@ -1,9 +1,10 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
+from app import examples
 from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError, not_found
@@ -11,23 +12,28 @@ from app.images import normalise
 from app.models import Enrollment, Image, Misconception, Mistake, User, Worksheet
 from app.schemas import (
     AnswerOut,
+    AssignmentRef,
+    BoardChoice,
     CheckRequest,
     Evidence,
     HintRequest,
     LanguageRequest,
+    LinePick,
     MessageRequest,
     MisconceptionOut,
     Pattern,
+    ReadyProblem,
     SolutionOut,
     StepOut,
     StudentHome,
+    TopicScore,
     TurnOut,
     WorksheetOut,
     WorksheetSummary,
 )
 from app.security import ai_limit, current_student
 from app.taxonomy import topic_name
-from app.tutor import jobs, turns
+from app.tutor import boards, jobs, turns
 
 router = APIRouter(prefix="/api", tags=["worksheets"])
 
@@ -51,7 +57,7 @@ def describe_misconception(item: Misconception) -> MisconceptionOut:
 def describe(db: Session, worksheet: Worksheet) -> WorksheetOut:
     """The student's view. Anything that gives the answer away is added only when `can_reveal` allows it."""
     analysis = worksheet.analysis if worksheet.status in ("tutoring", "solved", "revealed") else None
-    finished = worksheet.status in ("solved", "revealed")
+    finished = worksheet.status in ("solved", "revealed") and not worksheet.assignment_id
     report = analysis["report"] if analysis else None
     mistake = db.scalar(select(Mistake).where(Mistake.worksheet_id == worksheet.id)) if analysis else None
     return WorksheetOut.model_validate(
@@ -64,6 +70,10 @@ def describe(db: Session, worksheet: Worksheet) -> WorksheetOut:
             "created_at": worksheet.created_at,
             "parent_id": worksheet.parent_id,
             "class_name": worksheet.classroom.name if worksheet.classroom else None,
+            "assignment": AssignmentRef.model_validate(worksheet.assignment, from_attributes=True)
+            if worksheet.assignment
+            else None,
+            "example": worksheet.example is not None,
             "subject": worksheet.subject,
             "topic": topic_name(worksheet.topic),
             "problem_text": worksheet.problem_text,
@@ -73,8 +83,8 @@ def describe(db: Session, worksheet: Worksheet) -> WorksheetOut:
             "outcome": analysis["outcome"] if analysis else None,
             "verified": bool(analysis and analysis["verified"]),
             "error_step": analysis["error_step"] if analysis else None,
-            "headline": analysis["headline"] if analysis else None,
-            "why": analysis["why"] if analysis else None,
+            "headline": analysis.get("headline") if analysis else None,
+            "why": analysis.get("why") if analysis else None,
             "misconception": describe_misconception(mistake.misconception) if mistake else None,
             "hints_used": worksheet.hints_used,
             "hints_total": turns.HINT_COUNT,
@@ -94,6 +104,7 @@ def describe(db: Session, worksheet: Worksheet) -> WorksheetOut:
             if worksheet.solution and finished
             else None,
             "turns": [TurnOut.model_validate(t, from_attributes=True) for t in worksheet.turns] if analysis else [],
+            "board": boards.describe(worksheet.board) if analysis else None,
         }
     )
 
@@ -170,6 +181,7 @@ def home(db: Db, student: Student, offset: int = 0) -> StudentHome:
                 topic=topic_name(w.topic),
                 misconception=by_worksheet[w.id].misconception.name if w.id in by_worksheet else None,
                 is_practice=w.parent_id is not None,
+                example=w.example is not None,
                 created_at=w.created_at,
             )
             for w in page[:PAGE]
@@ -177,8 +189,37 @@ def home(db: Db, student: Student, offset: int = 0) -> StudentHome:
         has_more=len(page) > PAGE,
         checked=count("tutoring", "solved", "revealed"),
         solved=count("solved"),
+        topics=_topics(db, student),
         patterns=patterns,
     )
+
+
+def _topics(db: Session, student: User) -> list[TopicScore]:
+    solved = func.sum(case((Worksheet.status == "solved", 1), else_=0))
+    rows = db.execute(
+        select(Worksheet.topic, func.count(), solved)
+        .where(Worksheet.student_id == student.id, Worksheet.status.in_(("tutoring", "solved", "revealed")))
+        .group_by(Worksheet.topic)
+        .order_by(func.count().desc(), Worksheet.topic)
+        .limit(5)
+    )
+    return [TopicScore(topic=topic_name(topic) or {}, checked=n, solved=right) for topic, n, right in rows if topic]
+
+
+# ---- ready problems ------------------------------------------------------------------------------------------------
+
+
+@router.get("/examples")
+def ready_problems(student: Student) -> list[ReadyProblem]:
+    return [
+        ReadyProblem(id=p["id"], title=p["title"], problem_text=p["problem_text"], outcome=p["analysis"]["outcome"])
+        for p in examples.PROBLEMS.values()
+    ]
+
+
+@router.post("/examples/{problem_id}", status_code=201)
+def open_ready_problem(problem_id: str, db: Db, student: Student) -> WorksheetOut:
+    return describe(db, examples.open_problem(db, student, problem_id))
 
 
 # ---- creating ----------------------------------------------------------------------------------------------------
@@ -260,8 +301,11 @@ def check(worksheet_id: str, body: CheckRequest, db: Db, student: Student) -> Wo
     if worksheet.status not in ("review", "tutoring", "failed"):
         raise AppError(409, "not_open", "This problem cannot be changed any more.")
     ai_limit.check(student.id)
-    worksheet.problem_text = body.problem_text
+    if not worksheet.assignment_id:  # what the teacher set stays as it is
+        worksheet.problem_text = body.problem_text
     worksheet.steps = [{"text": line, "unsure": False} for line in body.steps]
+    worksheet.example = None  # from here on it is checked live, like any other
+    worksheet.solution = None
     _start_checking(db, worksheet)
     return describe(db, worksheet)
 
@@ -269,10 +313,15 @@ def check(worksheet_id: str, body: CheckRequest, db: Db, student: Student) -> Wo
 @router.post("/worksheets/{worksheet_id}/retry")
 def retry(worksheet_id: str, db: Db, student: Student) -> WorksheetOut:
     worksheet = _own(db, student, worksheet_id)
-    if worksheet.status != "failed":
+    unexplained = worksheet.analysis is not None and "why" not in worksheet.analysis and worksheet.stage is None
+    if worksheet.status != "failed" and not (worksheet.status in ("tutoring", "solved") and unexplained):
         raise AppError(409, "not_open", "There is nothing to retry.")
     ai_limit.check(student.id)
-    if worksheet.failed_phase == "checking":
+    if worksheet.status != "failed":
+        worksheet.stage, worksheet.error_code = "explaining", None
+        db.commit()
+        jobs.submit(jobs.explain_working, worksheet.id)
+    elif worksheet.failed_phase == "checking":
         _start_checking(db, worksheet)
     else:
         worksheet.status, worksheet.error_code = "reading", None
@@ -322,6 +371,45 @@ def practice(worksheet_id: str, body: LanguageRequest, db: Db, student: Student)
     worksheet = _own(db, student, worksheet_id)
     ai_limit.check(student.id)
     return describe(db, turns.make_practice(db, worksheet, body.language))
+
+
+# ---- the whiteboard ------------------------------------------------------------------------------------------------
+
+
+@router.post("/worksheets/{worksheet_id}/board/line")
+def pick_line(worksheet_id: str, body: LinePick, db: Db, student: Student) -> WorksheetOut:
+    worksheet = _own(db, student, worksheet_id)
+    boards.pick_line(db, worksheet, body.line)
+    return describe(db, worksheet)
+
+
+@router.post("/worksheets/{worksheet_id}/board/reason")
+def give_reason(worksheet_id: str, body: MessageRequest, db: Db, student: Student) -> WorksheetOut:
+    worksheet = _own(db, student, worksheet_id)
+    ai_limit.check(student.id)
+    boards.give_reason(db, worksheet, body.text, body.language)
+    return describe(db, worksheet)
+
+
+@router.post("/worksheets/{worksheet_id}/board/another")
+def another_round(worksheet_id: str, db: Db, student: Student) -> WorksheetOut:
+    worksheet = _own(db, student, worksheet_id)
+    boards.another_round(db, worksheet)
+    return describe(db, worksheet)
+
+
+@router.post("/worksheets/{worksheet_id}/board/choice")
+def choose(worksheet_id: str, body: BoardChoice, db: Db, student: Student) -> WorksheetOut:
+    worksheet = _own(db, student, worksheet_id)
+    boards.choose(db, worksheet, body.part, body.choice)
+    return describe(db, worksheet)
+
+
+@router.post("/worksheets/{worksheet_id}/board/help")
+def more_help(worksheet_id: str, db: Db, student: Student) -> WorksheetOut:
+    worksheet = _own(db, student, worksheet_id)
+    boards.more_help(db, worksheet)
+    return describe(db, worksheet)
 
 
 @router.get("/images/{image_id}")

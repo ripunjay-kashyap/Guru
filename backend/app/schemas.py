@@ -1,6 +1,6 @@
 """Request and response bodies of the HTTP API."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -58,6 +58,8 @@ class Me(BaseModel):
     email: str
     role: Role
     language: Language
+    guest: bool = False
+    """Trying the app without an account, with a student and a teacher to switch between."""
     classes: list[StudentClass] = []
     """Classes a student belongs to. Teachers use the classes endpoint."""
 
@@ -98,6 +100,16 @@ class MessageRequest(BaseModel):
 
 class LanguageRequest(BaseModel):
     language: Language
+
+
+class LinePick(BaseModel):
+    line: int = Field(ge=1, le=30)
+
+
+class BoardChoice(BaseModel):
+    part: Literal["gap", "question", "second"]
+    choice: int | None = Field(default=None, ge=0, le=9)
+    """None means "I am not sure"."""
 
 
 class Evidence(BaseModel):
@@ -144,6 +156,12 @@ class MisconceptionOut(BaseModel):
     description: Text
 
 
+class AssignmentRef(BaseModel):
+    id: str
+    title: str
+    due_on: date | None
+
+
 class WorksheetOut(BaseModel):
     id: str
     status: Literal["reading", "review", "checking", "tutoring", "solved", "revealed", "failed"]
@@ -153,6 +171,9 @@ class WorksheetOut(BaseModel):
     created_at: datetime
     parent_id: str | None
     class_name: str | None
+    assignment: AssignmentRef | None
+    """Set by a teacher. The answer stays closed for good, even once the student has found it."""
+    example: bool
     subject: str | None
     topic: Text | None
     problem_text: str
@@ -176,6 +197,8 @@ class WorksheetOut(BaseModel):
     answer_region: str | None
     solution: SolutionOut | None
     turns: list[TurnOut]
+    board: dict[str, Any] | None
+    """See `boards.describe`, which decides what may be shown at each point."""
 
 
 class WorksheetSummary(BaseModel):
@@ -186,7 +209,15 @@ class WorksheetSummary(BaseModel):
     topic: Text | None
     misconception: Text | None
     is_practice: bool
+    example: bool
     created_at: datetime
+
+
+class ReadyProblem(BaseModel):
+    id: str
+    title: Text
+    problem_text: str
+    outcome: Literal["error", "correct"]
 
 
 class Pattern(BaseModel):
@@ -195,12 +226,92 @@ class Pattern(BaseModel):
     solved: int
 
 
+class TopicScore(BaseModel):
+    topic: Text
+    checked: int
+    solved: int
+
+
 class StudentHome(BaseModel):
     worksheets: list[WorksheetSummary]
     has_more: bool
     checked: int
     solved: int
+    topics: list[TopicScore]
     patterns: list[Pattern]
+
+
+# ---- assignments ---------------------------------------------------------------------------------------------------
+
+
+class NewAssignment(BaseModel):
+    title: Name
+    problem_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=4000)]
+    due_on: date | None = None
+
+
+AssignmentState = Literal["todo", "started", "explain", "done"]
+"""`explain`: the answer is right, and the student still has to find the line that the red pen broke."""
+
+
+class StudentAssignment(BaseModel):
+    id: str
+    class_id: str
+    title: str
+    problem_text: str
+    due_on: date | None
+    created_at: datetime
+    state: AssignmentState
+    worksheet_id: str | None
+    done_at: datetime | None
+
+
+class AssignmentResult(BaseModel):
+    student_id: str
+    name: str
+    state: AssignmentState
+    outcome: Literal["error", "correct", "unfinished"] | None
+    tries: int
+    hints: int
+    understood: bool
+    """Their working was right, and they could also say why the broken line was wrong."""
+    misconception: Text | None
+
+
+class TeacherAssignment(BaseModel):
+    id: str
+    title: str
+    problem_text: str
+    due_on: date | None
+    created_at: datetime
+    results: list[AssignmentResult]
+
+
+class ChapterPractice(BaseModel):
+    topic: Text
+    subject: str
+    checked: int
+    right: int
+    students: int
+    """Students with a mistake in this chapter that they have not put right yet."""
+
+
+class StudentQuestion(BaseModel):
+    id: str
+    student: str
+    class_id: str
+    class_name: str
+    assignment: str
+    text: str
+    created_at: datetime
+
+
+class TeacherOverview(BaseModel):
+    students: int
+    done_this_week: int
+    need_practice: int
+    chapters: list[ChapterPractice]
+    questions: list[StudentQuestion]
 
 
 # ---- teacher dashboard ---------------------------------------------------------------------------------------------
@@ -234,6 +345,8 @@ class RosterRow(BaseModel):
     checked: int
     mistakes: int
     solved: int
+    right: int
+    understood: int
     top_misconception: Text | None
     last_active: datetime | None
 
@@ -246,6 +359,10 @@ class Dashboard(BaseModel):
     mistakes: int
     active_students: int
     solved_after_mistake: int
+    right: int
+    """Problems whose first version was already right."""
+    understood: int
+    """Of those, how many times the student then found the broken line and could say why it was wrong."""
     clusters: list[Cluster]
     timeline: list[DayCount]
     roster: list[RosterRow]
@@ -283,3 +400,10 @@ class ClusterDetail(BaseModel):
     count: int
     examples: list[Example]
     reteach: ReteachOut | None
+
+
+# ---- speech --------------------------------------------------------------------------------------------------------
+
+
+class TranscriptOut(BaseModel):
+    text: str

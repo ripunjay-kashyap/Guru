@@ -8,12 +8,13 @@ from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request, Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
-from app.models import AuthSession, User, now
+from app.models import AuthSession, Classroom, User, now
 
 COOKIE = "guru_session"
 _N, _R, _P = 2**15, 8, 1
@@ -25,6 +26,8 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, stored: str) -> bool:
+    if stored.count("$") != 2:
+        return False  # guests have no password to sign in with
     _, salt, digest = stored.split("$")
     return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)), bytes.fromhex(digest))
 
@@ -65,7 +68,7 @@ def end_session(db: Session, request: Request, response: Response) -> None:
         if session:
             db.delete(session)
             db.commit()
-    response.delete_cookie(COOKIE, path="/")
+    response.delete_cookie(COOKIE, path="/", secure=get_settings().cookie_secure, httponly=True, samesite="lax")
 
 
 def optional_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> User | None:
@@ -120,4 +123,16 @@ class RateLimiter:
 
 
 sign_in_limit = RateLimiter(limit=10, seconds=300)
+guest_limit = RateLimiter(limit=60, seconds=300)
+"""Looser than signing in: a whole panel of judges may share one address."""
 ai_limit = RateLimiter(limit=40, seconds=600)
+
+# No 0/O or 1/I: codes get read off a board and typed on phones.
+_CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def new_join_code(db: Session) -> str:
+    while True:
+        code = "".join(secrets.choice(_CODE_LETTERS) for _ in range(6))
+        if db.scalar(select(Classroom).where(Classroom.join_code == code)) is None:
+            return code

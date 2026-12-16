@@ -14,11 +14,12 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.db import SessionLocal
+from app.gemini.client import GeminiUnavailable
 from app.main import app, seed_misconceptions
 from app.models import Base
-from app.routers import classes
+from app.routers import classes, speech
 from app.security import ai_limit, sign_in_limit
-from app.tutor import jobs, turns
+from app.tutor import boards, jobs, turns
 
 
 class FakeGemini:
@@ -35,6 +36,8 @@ class FakeGemini:
     def generate(self, schema: type[BaseModel], system: str, parts: list[Any], **_: Any) -> Any:
         self.requests.append((schema.__name__, " ".join(p for p in parts if isinstance(p, str))))
         waiting = self.queued.get(schema.__name__)
+        if not waiting and schema.__name__ in ("RedPen", "Twin", "SecondGap"):
+            raise GeminiUnavailable("this test has no whiteboard")
         assert waiting, f"unexpected Gemini call for {schema.__name__}"
         output = waiting.pop(0)
         if isinstance(output, Exception):
@@ -45,7 +48,7 @@ class FakeGemini:
 @pytest.fixture
 def gemini(monkeypatch: pytest.MonkeyPatch) -> FakeGemini:
     fake = FakeGemini()
-    for module in (jobs, turns, classes):
+    for module in (jobs, boards, turns, classes, speech):
         monkeypatch.setattr(module, "get_gemini", lambda: fake)
     monkeypatch.setattr(jobs, "submit", lambda job, worksheet_id: job(worksheet_id))
     return fake

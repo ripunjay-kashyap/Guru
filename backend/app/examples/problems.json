@@ -1,0 +1,2079 @@
+[
+ {
+  "id": "ball",
+  "title": {
+   "en": "A perfect answer. Is it yours?",
+   "hi": "एकदम सही उत्तर। क्या यह आपका है?"
+  },
+  "problem_text": "A ball is thrown straight up at 20 m/s. How high does it go? (g = 10 m/s²)",
+  "steps": [
+   {
+    "text": "v² = u² + 2as",
+    "unsure": false
+   },
+   {
+    "text": "0 = 20² - 2(10)h",
+    "unsure": false
+   },
+   {
+    "text": "20h = 400",
+    "unsure": false
+   },
+   {
+    "text": "h = 20 m",
+    "unsure": false
+   }
+  ],
+  "subject": "physics",
+  "topic": "kinematics",
+  "status": "solved",
+  "analysis": {
+   "outcome": "correct",
+   "error_step": null,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "u",
+      "meaning": "Initial velocity",
+      "domain": "real",
+      "role": "quantity"
+     },
+     {
+      "name": "v",
+      "meaning": "Final velocity at maximum height",
+      "domain": "real",
+      "role": "quantity"
+     },
+     {
+      "name": "a",
+      "meaning": "Acceleration due to gravity",
+      "domain": "real",
+      "role": "quantity"
+     },
+     {
+      "name": "h",
+      "meaning": "Maximum height",
+      "domain": "positive",
+      "role": "quantity"
+     },
+     {
+      "name": "s",
+      "meaning": "Displacement",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "u = 20*u_m/u_s",
+     "v = 0*u_m/u_s",
+     "a = -10*u_m/u_s**2",
+     "v**2 = u**2 + 2*a*s",
+     "s = h"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "h"
+    ],
+    "expected": [
+     {
+      "symbol": "h",
+      "values": [
+       "20*u_m"
+      ]
+     }
+    ]
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "v² = u² + 2as",
+     "checks": [
+      {
+       "kind": "identity",
+       "lhs": "v**2",
+       "rhs": "u**2 + 2*a*s",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "0 = 20² - 2(10)h",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "0",
+       "rhs": "20**2 - 2*10*h",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 3,
+     "written": "20h = 400",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "20*h",
+       "rhs": "400",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 4,
+     "written": "h = 20 m",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "h",
+       "values": [
+        "20*u_m"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "h",
+       "name": "h",
+       "latex": [
+        "20"
+       ],
+       "unit": "\\text{m}",
+       "numeric": [
+        "20"
+       ],
+       "windowed": false,
+       "forms": [
+        "20"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null,
+     "wrong_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "identity",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "v^{2} = u^{2} + 2 a s",
+        "public": {},
+        "private": {
+         "left": "0",
+         "right": "0"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "0 = 20^{2} - 2 \\cdot 10 h",
+        "public": {},
+        "private": {
+         "left": "0",
+         "right": "0"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "20 h = 400",
+        "public": {},
+        "private": {
+         "left": "400",
+         "right": "400"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 4,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "pass",
+        "code": "answer",
+        "method": "symbolic",
+        "read_as": "h = 20\\,\\text{m}",
+        "public": {},
+        "private": {
+         "true": [
+          "20"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": null,
+    "answer_reached": true
+   },
+   "headline": {
+    "en": "The right equation, and clean working.",
+    "hi": "सही समीकरण, और साफ़-सुथरा हल।"
+   },
+   "why": {
+    "en": "You chose the right equation, put the values in carefully and solved for the height.",
+    "hi": "आपने सही समीकरण चुना, मान ध्यान से रखे और ऊँचाई निकाल ली।"
+   },
+   "hints": [
+    {
+     "en": "How did you choose the kinematic equation to start with?",
+     "hi": "शुरुआत करने के लिए आपने गति का समीकरण कैसे चुना?"
+    },
+    {
+     "en": "What does the final velocity $v$ represent at the highest point?",
+     "hi": "सबसे ऊँचे बिंदु पर अंतिम वेग $v$ क्या दर्शाता है?"
+    },
+    {
+     "en": "If a car slows down to a stop with $-2 \\text{ m/s}^2$ acceleration over some distance, how would you set it up?",
+     "hi": "यदि कोई कार $-2 \\text{ m/s}^2$ त्वरण के साथ कुछ दूरी पर रुक जाती है, तो आप इसे कैसे स्थापित करेंगे?"
+    },
+    {
+     "en": "You have solved this perfectly, try another problem with a different initial velocity now.",
+     "hi": "आपने इसे पूरी तरह से हल कर लिया है, अब एक अलग प्रारंभिक वेग के साथ दूसरा प्रश्न प्रयास करें।"
+    }
+   ]
+  },
+  "solution": {
+   "steps": [
+    {
+     "text": {
+      "en": "We use the third equation of motion $v^2 = u^2 + 2as$ to relate initial velocity, final velocity, acceleration, and displacement.",
+      "hi": "हम गति के तीसरे समीकरण $v^2 = u^2 + 2as$ का उपयोग प्रारंभिक वेग, अंतिम वेग, त्वरण और विस्थापन को जोड़ने के लिए करते हैं।"
+     }
+    },
+    {
+     "text": {
+      "en": "Substitute the values: final velocity $v = 0$, initial velocity $u = 20$, and acceleration $a = -10$ since it acts downwards, giving $0 = 20^2 - 2(10)h$.",
+      "hi": "मान रखें: अंतिम वेग $v = 0$, प्रारंभिक वेग $u = 20$, और त्वरण $a = -10$ क्योंकि यह नीचे की ओर कार्य कर रहा है, जिससे $0 = 20^2 - 2(10)h$ प्राप्त होता है।"
+     }
+    },
+    {
+     "text": {
+      "en": "Simplify the equation to $20h = 400$ by moving the negative term to the left side.",
+      "hi": "ऋणात्मक पद को बाईं ओर ले जाकर समीकरण को $20h = 400$ के रूप में सरल करें।"
+     }
+    },
+    {
+     "text": {
+      "en": "Divide both sides by 20 to get $h = 20\\text{ m}$.",
+      "hi": "दोनों ओर 20 से भाग देने पर $h = 20\\text{ m}$।"
+     }
+    }
+   ],
+   "takeaway": {
+    "en": "Always remember to use a negative sign for acceleration due to gravity when an object moves upwards against gravity.",
+    "hi": "जब कोई वस्तु गुरुत्वाकर्षण के विरुद्ध ऊपर की ओर गति करती है, तो गुरुत्वीय त्वरण के लिए हमेशा ऋणात्मक चिह्न का उपयोग करना याद रखें।"
+   }
+  },
+  "board": {
+   "kind": "redpen",
+   "content": {
+    "lines": [
+     "v² = u² + 2as",
+     "0 = 20² - 2(10)h",
+     "20h = 400",
+     "h = 20 m"
+    ],
+    "breaks": [
+     {
+      "line": 2,
+      "text": "0 = 20² + 2(10)h",
+      "why": {
+       "en": "Gravity pulls down while the ball moves up, so the acceleration is $-10$ here, not $+10$.",
+       "hi": "गेंद ऊपर जा रही है और गुरुत्व उसे नीचे खींचता है, इसलिए यहाँ त्वरण $-10$ है, $+10$ नहीं।"
+      }
+     },
+     {
+      "line": 3,
+      "text": "20h = 40",
+      "why": {
+       "en": "$20^2$ means $20 \\times 20$, which is 400. This line doubled 20 instead of squaring it.",
+       "hi": "$20^2$ का मतलब है $20 \\times 20$, यानी 400। इस पंक्ति में 20 का वर्ग करने की जगह उसे दोगुना कर दिया गया।"
+      }
+     }
+    ]
+   }
+  },
+  "mistake": null
+ },
+ {
+  "id": "sign",
+  "title": {
+   "en": "A sign that did not change",
+   "hi": "चिह्न जो नहीं बदला"
+  },
+  "problem_text": "Solve 2(x - 3) = 5x + 9",
+  "steps": [
+   {
+    "text": "2x - 6 = 5x + 9",
+    "unsure": false
+   },
+   {
+    "text": "2x - 5x = 9 - 6",
+    "unsure": false
+   },
+   {
+    "text": "-3x = 3",
+    "unsure": false
+   },
+   {
+    "text": "x = -1",
+    "unsure": false
+   }
+  ],
+  "subject": "math",
+  "topic": "linear_equations",
+  "status": "tutoring",
+  "analysis": {
+   "outcome": "error",
+   "error_step": 2,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "unknown variable",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "2*(x - 3) = 5*x + 9"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "-5"
+      ]
+     }
+    ]
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "2x - 6 = 5x + 9",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "2*x - 6",
+       "rhs": "5*x + 9",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "2x - 5x = 9 - 6",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "2*x - 5*x",
+       "rhs": "9 - 6",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    },
+    {
+     "index": 3,
+     "written": "-3x = 3",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "-3*x",
+       "rhs": "3",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    },
+    {
+     "index": 4,
+     "written": "x = -1",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "-1"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "-5"
+       ],
+       "unit": "",
+       "numeric": [
+        "-5"
+       ],
+       "windowed": false,
+       "forms": [
+        "-5"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null,
+     "wrong_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "2 x - 6 = 5 x + 9",
+        "public": {},
+        "private": {
+         "left": "-16",
+         "right": "-16"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "fail",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "2 x - 5 x = 9 - 6",
+        "public": {},
+        "private": {
+         "left": "15",
+         "right": "3",
+         "ratio": "0.2"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "-3 x = 3",
+        "public": {},
+        "private": {
+         "left": "15",
+         "right": "3",
+         "ratio": "0.2"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 4,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "fail",
+        "code": "wrong_answer",
+        "method": "numeric",
+        "read_as": "x = -1",
+        "public": {},
+        "private": {
+         "left": "-5",
+         "right": "-1",
+         "ratio": "0.2",
+         "true": [
+          "-5"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": 2,
+    "answer_reached": false
+   },
+   "headline": {
+    "en": "Look at the sign of the 6 when it crossed over.",
+    "hi": "6 दूसरी ओर गया, तब उसका चिह्न देखिए।"
+   },
+   "why": {
+    "en": "The $-6$ crossed the equals sign and kept its old sign, so the two sides stopped being equal.",
+    "hi": "$-6$ बराबर के चिह्न के पार गया, पर उसका चिह्न वही रहा, इसलिए दोनों ओर बराबर नहीं रहे।"
+   },
+   "hints": [
+    {
+     "en": "What happens to the sign of a term when it crosses over the equals sign?",
+     "hi": "जब कोई पद बराबर के चिह्न को पार करता है, तो उसके चिह्न का क्या होता है?"
+    },
+    {
+     "en": "When a negative term is transposed to the other side, should it become positive or stay negative?",
+     "hi": "जब किसी ऋणात्मक पद का पक्षांतर किया जाता है, तो क्या वह धनात्मक होना चाहिए या ऋणात्मक रहना चाहिए?"
+    },
+    {
+     "en": "If you move $-4$ to the other side in $x - 4 = 2$, what does it become?",
+     "hi": "यदि आप $x - 4 = 2$ में $-4$ को दूसरी ओर ले जाते हैं, तो वह क्या बनता है?"
+    },
+    {
+     "en": "Rewrite line 2 by changing the sign of the transposed term and then simplify.",
+     "hi": "पक्षांतर किए गए पद का चिह्न बदलकर पंक्ति 2 को फिर से लिखिए और फिर सरल कीजिए।"
+    }
+   ]
+  },
+  "solution": {
+   "steps": [
+    {
+     "text": {
+      "en": "Expand the brackets on the left side to get $2x - 6 = 5x + 9$.",
+      "hi": "बाईं ओर कोष्ठک को खोलकर $2x - 6 = 5x + 9$ प्राप्त करें।"
+     }
+    },
+    {
+     "text": {
+      "en": "Rearrange the terms by moving $5x$ to the left and $-6$ to the right, changing its sign to get $2x - 5x = 9 + 6$.",
+      "hi": "पदों को व्यवस्थित करें, $5x$ को बाईं ओर और $-6$ को दाईं ओर ले जाएं, इसका चिह्न बदलकर $2x - 5x = 9 + 6$ प्राप्त करें।"
+     }
+    },
+    {
+     "text": {
+      "en": "Simplify both sides to get $-3x = 15$.",
+      "hi": "दोनों पक्षों को सरल करके $-3x = 15$ प्राप्त करें।"
+     }
+    },
+    {
+     "text": {
+      "en": "Divide by $-3$ to find $x = -5$.",
+      "hi": "$-3$ से भाग देकर $x = -5$ ज्ञात करें।"
+     }
+    }
+   ],
+   "takeaway": {
+    "en": "Always remember to change the sign of a term when you move it across the equals sign.",
+    "hi": "जब आप किसी पद को बराबर के चिह्न के पार ले जाते हैं, तो उसका चिह्न बदलना हमेशा याद रखें।"
+   }
+  },
+  "board": {
+   "kind": "twin",
+   "content": {
+    "problem_text": {
+     "en": "Solve $3x - 7 = 14$.",
+     "hi": "$3x - 7 = 14$ को हल कीजिए।"
+    },
+    "lines": [
+     "$3x - 7 = 14$"
+    ],
+    "gap": {
+     "shown": "3x = 14 \\;\\square\\; 7",
+     "choices": [
+      {
+       "value": "\\times",
+       "says": {
+        "en": "Now the right side is 7 times as heavy. The scale tips.",
+        "hi": "अब दाईं ओर 7 गुना भारी हो गई। तराज़ू झुक गया।"
+       }
+      },
+      {
+       "value": "-",
+       "says": {
+        "en": "The left side gained 7, but the right side lost 7. The scale tips.",
+        "hi": "बाईं ओर 7 जुड़ा, पर दाईं ओर से 7 घट गया। तराज़ू झुक गया।"
+       }
+      },
+      {
+       "value": "+",
+       "says": {
+        "en": "Both sides gained 7, so the scale stays level.",
+        "hi": "दोनों ओर 7 जुड़ा, इसलिए तराज़ू बराबर रहा।"
+       }
+      }
+     ],
+     "right": 2
+    },
+    "picture": {
+     "kind": "scale",
+     "start": {
+      "left": [
+       {
+        "label": "3 x",
+        "lifts": false,
+        "unknown": true
+       },
+       {
+        "label": "7",
+        "lifts": true,
+        "unknown": false
+       }
+      ],
+      "right": [
+       {
+        "label": "14",
+        "lifts": false,
+        "unknown": false
+       }
+      ],
+      "tilt": 0.0
+     },
+     "after": [
+      {
+       "left": [
+        {
+         "label": "3 x",
+         "lifts": false,
+         "unknown": true
+        }
+       ],
+       "right": [
+        {
+         "label": "14 \\cdot 7",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": 1.0
+      },
+      {
+       "left": [
+        {
+         "label": "3 x",
+         "lifts": false,
+         "unknown": true
+        }
+       ],
+       "right": [
+        {
+         "label": "14",
+         "lifts": false,
+         "unknown": false
+        },
+        {
+         "label": "7",
+         "lifts": true,
+         "unknown": false
+        }
+       ],
+       "tilt": -1.0
+      },
+      {
+       "left": [
+        {
+         "label": "3 x",
+         "lifts": false,
+         "unknown": true
+        }
+       ],
+       "right": [
+        {
+         "label": "14",
+         "lifts": false,
+         "unknown": false
+        },
+        {
+         "label": "7",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": 0.0
+      }
+     ]
+    },
+    "help": {
+     "question": {
+      "ask": {
+       "en": "What can we do to both sides so that $3x$ is alone?",
+       "hi": "दोनों ओर क्या करें कि $3x$ अकेला रह जाए?"
+      },
+      "options": [
+       {
+        "en": "Multiply both sides by 7",
+        "hi": "दोनों ओर 7 से गुणा करें"
+       },
+       {
+        "en": "Add 7 to both sides",
+        "hi": "दोनों ओर 7 जोड़ें"
+       },
+       {
+        "en": "Take 7 away from both sides",
+        "hi": "दोनों ओर से 7 घटाएँ"
+       }
+      ],
+      "best": 1
+     },
+     "step": "$3x - 7 + 7 = 14 + 7$",
+     "step_why": {
+      "en": "Add 7 to each side and the scale stays level.",
+      "hi": "दोनों ओर 7 जोड़िए, तराज़ू बराबर रहेगा।"
+     },
+     "rule": {
+      "en": "That is why $-7$ on the left becomes $+7$ on the right.",
+      "hi": "इसीलिए बाईं ओर का $-7$ दाईं ओर जाकर $+7$ हो जाता है।"
+     }
+    },
+    "second": {
+     "problem_text": {
+      "en": "Solve $4x - 3 = 21$.",
+      "hi": "$4x - 3 = 21$ को हल कीजिए।"
+     },
+     "lines": [
+      "$4x - 3 = 21$"
+     ],
+     "gap": {
+      "shown": "4x = 21 \\;\\square\\; 3",
+      "choices": [
+       {
+        "value": "\\times",
+        "says": {
+         "en": "Now the right side is 3 times as heavy. The scale tips.",
+         "hi": "अब दाईं ओर 3 गुना भारी हो गई। तराज़ू झुक गया।"
+        }
+       },
+       {
+        "value": "+",
+        "says": {
+         "en": "Both sides gained 3, so the scale stays level.",
+         "hi": "दोनों ओर 3 जुड़ा, इसलिए तराज़ू बराबर रहा।"
+        }
+       },
+       {
+        "value": "-",
+        "says": {
+         "en": "The left side gained 3, but the right side lost 3. The scale tips.",
+         "hi": "बाईं ओर 3 जुड़ा, पर दाईं ओर से 3 घट गया। तराज़ू झुक गया।"
+        }
+       }
+      ],
+      "right": 1
+     }
+    },
+    "pending": []
+   }
+  },
+  "mistake": {
+   "slug": "sign_moving_terms",
+   "summary": {
+    "en": "The student transposed $-6$ in line 2 without changing its sign to positive, leading to an incorrect simplification in subsequent steps.",
+    "hi": "छात्र ने पंक्ति 2 में $-6$ का चिह्न धनात्मक किए बिना पक्षांतर कर दिया, जिससे बाद के चरणों में गलत सरल रूप प्राप्त हुआ।"
+   }
+  }
+ },
+ {
+  "id": "train",
+  "title": {
+   "en": "A train, and its units",
+   "hi": "रेलगाड़ी और उसके मात्रक"
+  },
+  "problem_text": "A train moves at 72 km/h. How far does it go in 10 s?",
+  "steps": [
+   {
+    "text": "d = v × t",
+    "unsure": false
+   },
+   {
+    "text": "d = 72 × 10",
+    "unsure": false
+   },
+   {
+    "text": "d = 720 m",
+    "unsure": false
+   }
+  ],
+  "subject": "physics",
+  "topic": "kinematics",
+  "status": "tutoring",
+  "analysis": {
+   "outcome": "error",
+   "error_step": 2,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "v",
+      "meaning": "velocity",
+      "domain": "real",
+      "role": "quantity"
+     },
+     {
+      "name": "t",
+      "meaning": "time",
+      "domain": "positive",
+      "role": "quantity"
+     },
+     {
+      "name": "d",
+      "meaning": "distance",
+      "domain": "positive",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "v = 72*u_km/u_h",
+     "t = 10*u_s",
+     "d = v*t"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "d"
+    ],
+    "expected": [
+     {
+      "symbol": "d",
+      "values": [
+       "200*u_m"
+      ]
+     }
+    ]
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "d = v × t",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "d",
+       "rhs": "v*t",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "d = 72 × 10",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "d",
+       "rhs": "72*10",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    },
+    {
+     "index": 3,
+     "written": "d = 720 m",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "d",
+       "values": [
+        "720*u_m"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "d",
+       "name": "d",
+       "latex": [
+        "200"
+       ],
+       "unit": "\\text{m}",
+       "numeric": [
+        "200"
+       ],
+       "windowed": false,
+       "forms": [
+        "200"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null,
+     "wrong_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "d = v t",
+        "public": {},
+        "private": {
+         "left": "200",
+         "right": "200"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "fail",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "d = 72 \\cdot 10",
+        "public": {},
+        "private": {
+         "left": "200",
+         "right": "720",
+         "ratio": "3.6"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "fail",
+        "code": "wrong_answer",
+        "method": "numeric",
+        "read_as": "d = 720\\,\\text{m}",
+        "public": {},
+        "private": {
+         "left": "200",
+         "right": "720",
+         "ratio": "3.6",
+         "true": [
+          "200"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": 2,
+    "answer_reached": false
+   },
+   "headline": {
+    "en": "Check the units before you multiply.",
+    "hi": "गुणा करने से पहले मात्रक देखिए।"
+   },
+   "why": {
+    "en": "The speed is in km per hour but the time is in seconds, so the product is not a number of metres.",
+    "hi": "चाल km प्रति घंटा में है और समय सेकंड में, इसलिए गुणनफल मीटर में नहीं है।"
+   },
+   "hints": [
+    {
+     "en": "Are the units of speed and time compatible in line 2?",
+     "hi": "क्या पंक्ति 2 में चाल और समय के मात्रक एक जैसे हैं?"
+    },
+    {
+     "en": "How do you convert km/h to m/s?",
+     "hi": "आप किमी/घंटा को मी/सेकंड में कैसे बदलते हैं?"
+    },
+    {
+     "en": "If speed is 36 km/h and time is 10 s, what is the speed in m/s?",
+     "hi": "यदि चाल 36 किमी/घंटा है और समय 10 s है, तो चाल मी/सेकंड में क्या होगी?"
+    },
+    {
+     "en": "Convert the speed to m/s first, and then multiply by the time in seconds.",
+     "hi": "पहले चाल को मी/सेकंड में बदलिए, और फिर समय से गुणा कीजिए।"
+    }
+   ]
+  },
+  "solution": {
+   "steps": [
+    {
+     "text": {
+      "en": "First, convert the speed from km/h to m/s by multiplying by $5/18$, because the time is given in seconds: $72 \\times \\frac{5}{18} = 20 \\text{ m/s}$.",
+      "hi": "पहले चाल को km/h से m/s में बदलें क्योंकि समय सेकंड में दिया है: $72 \\times \\frac{5}{18} = 20 \\text{ m/s}$।"
+     }
+    },
+    {
+     "text": {
+      "en": "Next, use the formula $d = v \\times t$ with the converted speed and time: $d = 20 \\times 10$.",
+      "hi": "अब सूत्र $d = v \\times t$ में बदली हुई चाल और समय का मान रखें: $d = 20 \\times 10$।"
+     }
+    },
+    {
+     "text": {
+      "en": "Finally, calculate the distance to get the correct answer: $d = 200 \\text{ m}$.",
+      "hi": "अंत में, दूरी की गणना करें जिससे सही उत्तर मिले: $d = 200 \\text{ m}$।"
+     }
+    }
+   ],
+   "takeaway": {
+    "en": "Always convert all quantities to consistent SI units before performing any calculation.",
+    "hi": "गणितीय गणना करने से पहले हमेशा सभी राशियों को एक समान SI मात्रक में बदलें।"
+   }
+  },
+  "board": {
+   "kind": "twin",
+   "content": {
+    "problem_text": {
+     "en": "A cyclist rides at 36 km/h. How far do they go in 5 s?",
+     "hi": "एक साइकिल 36 km/h की चाल से चल रही है। 5 s में वह कितनी दूर जाएगी?"
+    },
+    "lines": [
+     "$\\text{distance} = \\text{speed} \\times 5\\text{ s}$"
+    ],
+    "gap": {
+     "shown": "36 \\text{ km/h} = \\square \\text{ m/s}",
+     "choices": [
+      {
+       "value": "129.6",
+       "says": {
+        "en": "That went the wrong way round: it made the speed bigger. The cyclist shoots past the flag, to 648 m.",
+        "hi": "यह उलटा हो गया: चाल और बड़ी हो गई। साइकिल झंडे से आगे निकलकर 648 m पर रुकी।"
+       }
+      },
+      {
+       "value": "10",
+       "says": {
+        "en": "36 km in an hour is 10 m every second. The cyclist stops right at the flag.",
+        "hi": "एक घंटे में 36 km का मतलब है हर सेकंड 10 m। साइकिल ठीक झंडे पर रुकी।"
+       }
+      },
+      {
+       "value": "36",
+       "says": {
+        "en": "The number was copied, but a km/h is not a m/s. The cyclist shoots past the flag, to 180 m.",
+        "hi": "संख्या वैसी ही उतार दी गई, पर km/h और m/s एक नहीं हैं। साइकिल झंडे से आगे निकलकर 180 m पर रुकी।"
+       }
+      }
+     ],
+     "right": 1
+    },
+    "picture": {
+     "kind": "road",
+     "goal": 50.0,
+     "after": [
+      {
+       "reach": 648.0
+      },
+      {
+       "reach": 50.0
+      },
+      {
+       "reach": 180.0
+      }
+     ]
+    },
+    "help": {
+     "question": {
+      "ask": {
+       "en": "At 36 km/h, how many metres are covered in one whole hour?",
+       "hi": "36 km/h की चाल से पूरे एक घंटे में कितने मीटर तय होते हैं?"
+      },
+      "options": [
+       {
+        "en": "36 m",
+        "hi": "36 मीटर"
+       },
+       {
+        "en": "2160 m",
+        "hi": "2160 मीटर"
+       },
+       {
+        "en": "36000 m",
+        "hi": "36000 मीटर"
+       }
+      ],
+      "best": 2
+     },
+     "step": "$36 \\times \\frac{1000}{3600} = 10$",
+     "step_why": {
+      "en": "1 km is 1000 m, and that distance is spread over 3600 seconds.",
+      "hi": "1 km में 1000 m होते हैं, और यह दूरी 3600 सेकंड में बँटती है।"
+     },
+     "rule": {
+      "en": "That is why km/h becomes m/s when you multiply by $\\frac{1000}{3600} = \\frac{5}{18}$.",
+      "hi": "इसीलिए km/h को $\\frac{1000}{3600} = \\frac{5}{18}$ से गुणा करने पर m/s मिलता है।"
+     }
+    },
+    "second": {
+     "problem_text": {
+      "en": "A bus moves at 54 km/h. What is that in m/s?",
+      "hi": "एक बस 54 km/h की चाल से चल रही है। m/s में यह कितना है?"
+     },
+     "lines": [],
+     "gap": {
+      "shown": "54 \\text{ km/h} = \\square \\text{ m/s}",
+      "choices": [
+       {
+        "value": "194.4",
+        "says": {
+         "en": "That went the wrong way round: it made the speed bigger.",
+         "hi": "यह उलटा हो गया: चाल और बड़ी हो गई।"
+        }
+       },
+       {
+        "value": "15",
+        "says": {
+         "en": "54 km in an hour is 15 m every second.",
+         "hi": "एक घंटे में 54 km का मतलब है हर सेकंड 15 m।"
+        }
+       },
+       {
+        "value": "54",
+        "says": {
+         "en": "The number was copied, but a km/h is not a m/s.",
+         "hi": "संख्या वैसी ही उतार दी गई, पर km/h और m/s एक नहीं हैं।"
+        }
+       }
+      ],
+      "right": 1
+     }
+    },
+    "pending": []
+   }
+  },
+  "mistake": {
+   "slug": "unit_conversion",
+   "summary": {
+    "en": "The student multiplied speed in km/h directly by time in seconds in line 2, forgetting to convert the units first.",
+    "hi": "छात्र ने पंक्ति 2 में किमी/घंटा में दी गई चाल को सीधे सेकंड में दिए गए समय से गुणा कर दिया, और मात्रक बदलना भूल गया।"
+   }
+  }
+ },
+ {
+  "id": "root",
+  "title": {
+   "en": "A solution that went missing",
+   "hi": "एक हल जो छूट गया"
+  },
+  "problem_text": "Solve x² = 5x",
+  "steps": [
+   {
+    "text": "x² = 5x",
+    "unsure": false
+   },
+   {
+    "text": "x = 5",
+    "unsure": false
+   }
+  ],
+  "subject": "math",
+  "topic": "quadratics",
+  "status": "tutoring",
+  "analysis": {
+   "outcome": "error",
+   "error_step": 2,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "variable to solve for",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "x**2 = 5*x",
+     "x**2 = 5*x"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "0",
+       "5"
+      ]
+     }
+    ]
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "x² = 5x",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "x**2",
+       "rhs": "5*x",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "x = 5",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "5"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "5",
+        "0"
+       ],
+       "unit": "",
+       "numeric": [
+        "5",
+        "0"
+       ],
+       "windowed": false,
+       "forms": [
+        "0",
+        "5"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null,
+     "wrong_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "x^{2} = 5 x",
+        "public": {},
+        "private": {
+         "left": "25",
+         "right": "25"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "fail",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "fail",
+        "code": "missing_solution",
+        "method": "numeric",
+        "read_as": "x = 5",
+        "public": {},
+        "private": {
+         "true": [
+          "5",
+          "0"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": 2,
+    "answer_reached": false
+   },
+   "headline": {
+    "en": "One solution went missing here.",
+    "hi": "यहाँ एक हल छूट गया।"
+   },
+   "why": {
+    "en": "Dividing both sides by $x$ only works when $x$ is not 0.",
+    "hi": "दोनों ओर $x$ से भाग देना तभी ठीक है जब $x$ का मान 0 न हो।"
+   },
+   "hints": [
+    {
+     "en": "What happens to the equation if you bring $5x$ to the left side?",
+     "hi": "यदि आप $5x$ को बाईं ओर ले जाएं तो समीकरण का क्या होता है?"
+    },
+    {
+     "en": "How can you factor the expression $x^2 - 5x$?",
+     "hi": "व्यंजक $x^2 - 5x$ के गुणनखंड आप कैसे बना सकते हैं?"
+    },
+    {
+     "en": "If $a$ times $b$ equals zero, what must be true about $a$ or $b$?",
+     "hi": "यदि $a$ गुणा $b$ शून्य के बराबर है, तो $a$ या $b$ के बारे में क्या सत्य होना चाहिए?"
+    },
+    {
+     "en": "Set each factor equal to zero and solve for $x$ to find all possible values.",
+     "hi": "प्रत्येक गुणनखंड को शून्य के बराबर रखें और $x$ के सभी संभावित मान ज्ञात करें।"
+    }
+   ]
+  },
+  "solution": {
+   "steps": [
+    {
+     "text": {
+      "en": "We start with the given equation $x^2 = 5x$ to find all possible values of $x$.",
+      "hi": "हम $x$ के सभी संभावित मान निकालने के लिए दिए गए समीकरण $x^2 = 5x$ से शुरुआत करते हैं।"
+     }
+    },
+    {
+     "text": {
+      "en": "Rearrange all terms to one side to get $x^2 - 5x = 0$ instead of dividing by $x$.",
+      "hi": "$x$ से भाग देने के बजाय सभी पदों को एक तरफ लाकर $x^2 - 5x = 0$ प्राप्त करते हैं।"
+     }
+    },
+    {
+     "text": {
+      "en": "Factor out $x$ from the expression to get $x(x - 5) = 0$.",
+      "hi": "व्यंजक से $x$ को उभयनिष्ठ निकालकर $x(x - 5) = 0$ लिखते हैं।"
+     }
+    },
+    {
+     "text": {
+      "en": "Equate each factor to zero, giving $x = 0$ and $x - 5 = 0$, so the solutions are $x = 0$ and $x = 5$.",
+      "hi": "प्रत्येक गुणनखंड को शून्य के बराबर रखते हैं जिससे $x = 0$ और $x - 5 = 0$ मिलता है, अतः हल $x = 0$ और $x = 5$ हैं।"
+     }
+    }
+   ],
+   "takeaway": {
+    "en": "Never divide both sides of an equation by a variable term, as this can cause you to lose valid solutions like zero; instead, move all terms to one side and factor.",
+    "hi": "समीकरण के दोनों पक्षों को कभी भी किसी चर से भाग न दें, क्योंकि इससे शून्य जैसे सही हल छूट सकते हैं; इसके बजाय सभी पदों को एक तरफ लाकर गुणनखंड करें।"
+   }
+  },
+  "board": {
+   "kind": "twin",
+   "content": {
+    "problem_text": {
+     "en": "Solve $x^2 = 4x$.",
+     "hi": "$x^2 = 4x$ को हल कीजिए।"
+    },
+    "lines": [
+     "$x^2 - 4x = 0$",
+     "$x(x - 4) = 0$"
+    ],
+    "gap": {
+     "shown": "x = \\square \\;\\text{ or }\\; x = 4",
+     "choices": [
+      {
+       "value": "-4",
+       "says": {
+        "en": "Put $-4$ in: both parts are negative numbers, so their product is not 0.",
+        "hi": "$-4$ रखकर देखिए: दोनों हिस्से ऋणात्मक हैं, इसलिए गुणनफल 0 नहीं है।"
+       }
+      },
+      {
+       "value": "0",
+       "says": {
+        "en": "If $x$ is 0, then $x(x - 4)$ is 0. It fits.",
+        "hi": "$x$ अगर 0 हो तो $x(x - 4)$ भी 0 है। यह ठीक बैठता है।"
+       }
+      },
+      {
+       "value": "1",
+       "says": {
+        "en": "Put 1 in: $1(1 - 4)$ is not 0.",
+        "hi": "1 रखकर देखिए: $1(1 - 4)$ का मान 0 नहीं है।"
+       }
+      }
+     ],
+     "right": 1
+    },
+    "picture": null,
+    "help": {
+     "question": {
+      "ask": {
+       "en": "Put $x = 0$ into $x^2 = 4x$. What happens?",
+       "hi": "$x^2 = 4x$ में $x = 0$ रखिए। क्या होता है?"
+      },
+      "options": [
+       {
+        "en": "It cannot be worked out",
+        "hi": "इसका मान निकल ही नहीं सकता"
+       },
+       {
+        "en": "Both sides are 0, so it fits",
+        "hi": "दोनों ओर 0 आता है, इसलिए यह ठीक है"
+       },
+       {
+        "en": "The right side is bigger",
+        "hi": "दाईं ओर बड़ी हो जाती है"
+       }
+      ],
+      "best": 1
+     },
+     "step": "$0^2 = 4 \\times 0$",
+     "step_why": {
+      "en": "0 is a solution too. Dividing by $x$ would have thrown it away.",
+      "hi": "0 भी एक हल है। $x$ से भाग देने पर यह छूट जाता।"
+     },
+     "rule": {
+      "en": "That is why we take $x$ out as a factor and never divide by it: $x$ might be 0.",
+      "hi": "इसीलिए $x$ को बाहर निकालते हैं, उससे भाग नहीं देते: $x$ खुद 0 हो सकता है।"
+     }
+    },
+    "second": {
+     "problem_text": {
+      "en": "Solve $7x^2 = 42x$.",
+      "hi": "$7x^2 = 42x$ को हल कीजिए।"
+     },
+     "lines": [
+      "$7x^2 - 42x = 0$"
+     ],
+     "gap": {
+      "shown": "7x(x - \\square) = 0",
+      "choices": [
+       {
+        "value": "42",
+        "says": {
+         "en": "Multiply it out: that gives $294x$, not $42x$.",
+         "hi": "गुणा करके देखिए: इससे $294x$ मिलता है, $42x$ नहीं।"
+        }
+       },
+       {
+        "value": "6",
+        "says": {
+         "en": "$7 \\times 6 = 42$, so both terms are still there.",
+         "hi": "$7 \\times 6 = 42$, इसलिए दोनों पद बने रहे।"
+        }
+       },
+       {
+        "value": "0",
+        "says": {
+         "en": "Multiply it out: the $42x$ is gone.",
+         "hi": "गुणा करके देखिए: $42x$ गायब हो गया।"
+        }
+       }
+      ],
+      "right": 1
+     }
+    },
+    "pending": []
+   }
+  },
+  "mistake": {
+   "slug": "lost_solution",
+   "summary": {
+    "en": "The student divided the equation $x^2 = 5x$ by $x$ in the second line, resulting in the lost solution $x = 0$.",
+    "hi": "छात्र ने दूसरी पंक्ति में समीकरण $x^2 = 5x$ को $x$ से भाग दिया, जिसके परिणामस्वरूप $x = 0$ हल लुप्त हो गया।"
+   }
+  }
+ },
+ {
+  "id": "bracket",
+  "title": {
+   "en": "In Hindi: a bracket half opened",
+   "hi": "हिंदी में: अधखुला कोष्ठक"
+  },
+  "problem_text": "3(x - 2) = 9 को हल कीजिए।",
+  "steps": [
+   {
+    "text": "3x - 2 = 9",
+    "unsure": false
+   },
+   {
+    "text": "3x = 11",
+    "unsure": false
+   },
+   {
+    "text": "x = 11/3",
+    "unsure": false
+   }
+  ],
+  "subject": "math",
+  "topic": "linear_equations",
+  "status": "tutoring",
+  "analysis": {
+   "outcome": "error",
+   "error_step": 1,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "unknown variable",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "3*(x - 2) = 9"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "5"
+      ]
+     }
+    ]
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "3x - 2 = 9",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "3*x - 2",
+       "rhs": "9",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "incorrect"
+    },
+    {
+     "index": 2,
+     "written": "3x = 11",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "3*x",
+       "rhs": "11",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 3,
+     "written": "x = 11/3",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "11/3"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "5"
+       ],
+       "unit": "",
+       "numeric": [
+        "5"
+       ],
+       "windowed": false,
+       "forms": [
+        "5"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null,
+     "wrong_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "fail",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "3 x - 2 = 9",
+        "public": {},
+        "private": {
+         "left": "13",
+         "right": "9",
+         "ratio": "0.6923"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "3 x = 11",
+        "public": {},
+        "private": {
+         "left": "15",
+         "right": "11",
+         "ratio": "0.7333"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "fail",
+        "code": "wrong_answer",
+        "method": "numeric",
+        "read_as": "x = \\frac{11}{3}",
+        "public": {},
+        "private": {
+         "left": "5",
+         "right": "3.667",
+         "ratio": "0.7333",
+         "true": [
+          "5"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": 1,
+    "answer_reached": false
+   },
+   "headline": {
+    "en": "Look at what the 3 outside was multiplied with.",
+    "hi": "देखिए कि बाहर का 3 किस-किस से गुणा हुआ।"
+   },
+   "why": {
+    "en": "The 3 multiplied $x$ but not the 2, so the bracket was only half opened.",
+    "hi": "3 से $x$ को तो गुणा किया गया, पर 2 को नहीं, इसलिए कोष्ठक अधूरा खुला।"
+   },
+   "hints": [
+    {
+     "en": "What happens to $-2$ when you open $3(x - 2)$?",
+     "hi": "$3(x - 2)$ को खोलने पर $-2$ का क्या होता है?"
+    },
+    {
+     "en": "How does the distributive law work over subtraction inside brackets?",
+     "hi": "कोष्ठक के अंदर घटाव पर वितरण नियम कैसे काम करता है?"
+    },
+    {
+     "en": "If you simplify $2(x - 3)$, what does each term inside become?",
+     "hi": "यदि आप $2(x - 3)$ को सरल करते हैं, तो अंदर का प्रत्येक पद क्या बनता है?"
+    },
+    {
+     "en": "Rewrite line 1 by multiplying 3 with both terms inside the bracket, then solve again.",
+     "hi": "कोष्टक के अंदर दोनों पदों से 3 को गुणा करके पंक्ति 1 को फिर से लिखिए, फिर हल कीजिए।"
+    }
+   ]
+  },
+  "solution": {
+   "steps": [
+    {
+     "text": {
+      "en": "First, expand the bracket by multiplying 3 by both terms inside to get $3x - 6 = 9$.",
+      "hi": "पहले, कोष्ठक के अंदर के दोनों पदों को 3 से गुणा करके $3x - 6 = 9$ प्राप्त करें।"
+     }
+    },
+    {
+     "text": {
+      "en": "Next, add 6 to both sides of the equation to isolate the term with $x$, giving $3x = 15$.",
+      "hi": "इसके बाद, समीकरण के दोनों पक्षों में 6 जोड़ें जिससे $3x = 15$ प्राप्त हो।"
+     }
+    },
+    {
+     "text": {
+      "en": "Finally, divide both sides by 3 to find the value of $x$, which is $x = 5$.",
+      "hi": "अंत में, $x$ का मान ज्ञात करने के लिए दोनों पक्षों को 3 से भाग दें, जिससे $x = 5$ मिलता है।"
+     }
+    }
+   ],
+   "takeaway": {
+    "en": "Always multiply the outer factor by every term inside the bracket.",
+    "hi": "हमेशा कोष्ठक के बाहर वाले गुणनखंड को अंदर के प्रत्येक पद से गुणा करें।"
+   }
+  },
+  "board": {
+   "kind": "twin",
+   "content": {
+    "problem_text": {
+     "en": "Solve $4(x - 3) = 16$.",
+     "hi": "$4(x - 3) = 16$ को हल कीजिए।"
+    },
+    "lines": [
+     "$4(x - 3) = 16$"
+    ],
+    "gap": {
+     "shown": "4x \\;\\square\\; = 16",
+     "choices": [
+      {
+       "value": "-3",
+       "says": {
+        "en": "Only the $x$ was multiplied by 4. The left side is now too heavy.",
+        "hi": "सिर्फ़ $x$ को 4 से गुणा किया गया। बाईं ओर अब भारी है।"
+       }
+      },
+      {
+       "value": "-12",
+       "says": {
+        "en": "The 4 multiplied everything in the bracket, so the scale stays level.",
+        "hi": "4 ने कोष्ठक की हर चीज़ को गुणा किया, इसलिए तराज़ू बराबर रहा।"
+       }
+      },
+      {
+       "value": "-7",
+       "says": {
+        "en": "That adds 4 and 3 together, but the bracket is multiplied by 4. The scale tips.",
+        "hi": "यहाँ 4 और 3 जोड़ दिए गए, पर कोष्ठक को तो 4 से गुणा करना है। तराज़ू झुक गया।"
+       }
+      }
+     ],
+     "right": 1
+    },
+    "picture": {
+     "kind": "scale",
+     "start": {
+      "left": [
+       {
+        "label": "4 \\left(x - 3\\right)",
+        "lifts": false,
+        "unknown": true
+       }
+      ],
+      "right": [
+       {
+        "label": "16",
+        "lifts": false,
+        "unknown": false
+       }
+      ],
+      "tilt": 0.0
+     },
+     "after": [
+      {
+       "left": [
+        {
+         "label": "4 x",
+         "lifts": false,
+         "unknown": true
+        },
+        {
+         "label": "3",
+         "lifts": true,
+         "unknown": false
+        }
+       ],
+       "right": [
+        {
+         "label": "16",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": -0.72
+      },
+      {
+       "left": [
+        {
+         "label": "4 x",
+         "lifts": false,
+         "unknown": true
+        },
+        {
+         "label": "12",
+         "lifts": true,
+         "unknown": false
+        }
+       ],
+       "right": [
+        {
+         "label": "16",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": 0.0
+      },
+      {
+       "left": [
+        {
+         "label": "4 x",
+         "lifts": false,
+         "unknown": true
+        },
+        {
+         "label": "7",
+         "lifts": true,
+         "unknown": false
+        }
+       ],
+       "right": [
+        {
+         "label": "16",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": -0.476
+      }
+     ]
+    },
+    "help": {
+     "question": {
+      "ask": {
+       "en": "$4(x - 3)$ means 4 bags, each holding $x - 3$. What is in them altogether?",
+       "hi": "$4(x - 3)$ का मतलब है 4 थैले, हर एक में $x - 3$। सबमें मिलाकर कितना है?"
+      },
+      "options": [
+       {
+        "en": "$x - 12$",
+        "hi": "$x - 12$"
+       },
+       {
+        "en": "$4x - 3$",
+        "hi": "$4x - 3$"
+       },
+       {
+        "en": "$4x - 12$",
+        "hi": "$4x - 12$"
+       }
+      ],
+      "best": 2
+     },
+     "step": "$4(x - 3) = (x - 3) + (x - 3) + (x - 3) + (x - 3)$",
+     "step_why": {
+      "en": "Every one of the 4 bags brings its own $x$ and its own $-3$.",
+      "hi": "4 में से हर थैला अपना $x$ और अपना $-3$ लाता है।"
+     },
+     "rule": {
+      "en": "That is why the 4 outside multiplies both the $x$ and the 3.",
+      "hi": "इसीलिए बाहर का 4, $x$ और 3 दोनों से गुणा होता है।"
+     }
+    },
+    "second": {
+     "problem_text": {
+      "en": "Solve $4(x - 5) = 12$.",
+      "hi": "$4(x - 5) = 12$ को हल कीजिए।"
+     },
+     "lines": [
+      "$4(x - 5) = 12$"
+     ],
+     "gap": {
+      "shown": "4x \\;\\square\\; = 12",
+      "choices": [
+       {
+        "value": "-20",
+        "says": {
+         "en": "The 4 multiplied everything in the bracket, so the scale stays level.",
+         "hi": "4 ने कोष्ठक की हर चीज़ को गुणा किया, इसलिए तराज़ू बराबर रहा।"
+        }
+       },
+       {
+        "value": "-9",
+        "says": {
+         "en": "That adds 4 and 5 together, but the bracket is multiplied by 4. The scale tips.",
+         "hi": "यहाँ 4 और 5 जोड़ दिए गए, पर कोष्ठक को तो 4 से गुणा करना है। तराज़ू झुक गया।"
+        }
+       },
+       {
+        "value": "-5",
+        "says": {
+         "en": "Only the $x$ was multiplied by 4. The left side is now too heavy.",
+         "hi": "सिर्फ़ $x$ को 4 से गुणा किया गया। बाईं ओर अब भारी है।"
+        }
+       }
+      ],
+      "right": 0
+     }
+    },
+    "pending": []
+   }
+  },
+  "mistake": {
+   "slug": "partial_distribution",
+   "summary": {
+    "en": "The student made a partial distribution error in line 1 by writing $3x - 2 = 9$ instead of $3x - 6 = 9$ for $3(x - 2) = 9$.",
+    "hi": "छात्र ने पंक्ति 1 में $3(x - 2) = 9$ के लिए $3x - 2 = 9$ लिखकर आंशिक वितरण की गलती की।"
+   }
+  }
+ }
+]

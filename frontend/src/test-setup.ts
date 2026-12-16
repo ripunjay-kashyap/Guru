@@ -11,9 +11,12 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false
   this.dispatchEvent(new Event('close'))
 }
+Element.prototype.getAnimations = () => []
 window.scrollTo = () => undefined
+window.innerWidth = 1440
 
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  window.innerWidth = 1440
 })

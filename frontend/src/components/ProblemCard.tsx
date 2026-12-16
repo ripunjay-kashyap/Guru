@@ -1,15 +1,21 @@
 import { useState } from 'react'
 import { useLanguage } from '../lib/language'
 import type { Worksheet } from '../lib/types'
+import { DueChip } from './dashboard'
 import { MathText } from './MathText'
 import { Dialog } from './ui'
 
 export function ProblemCard({ worksheet }: { worksheet: Worksheet }) {
   const { t, pick } = useLanguage()
-  const details = [pick(worksheet.topic), worksheet.class_name].filter(Boolean).join(' · ')
+  const details = [worksheet.example ? t.example : null, worksheet.assignment?.title, pick(worksheet.topic), worksheet.class_name].filter(Boolean).join(' · ')
   return (
     <section aria-label={t.theProblem}>
-      {details && <p className="mb-1.5 text-[0.9375rem] text-ink-3">{details}</p>}
+      {(details || worksheet.assignment?.due_on) && (
+        <div className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          {details && <p className="text-[0.9375rem] text-ink-3">{details}</p>}
+          {worksheet.assignment?.due_on && <DueChip day={worksheet.assignment.due_on} done={worksheet.status === 'solved'} />}
+        </div>
+      )}
       <div className="flex items-start justify-between gap-5">
         <p className="math-scroll min-w-0 text-xl leading-relaxed font-medium whitespace-pre-line">
           <MathText>{worksheet.problem_text}</MathText>

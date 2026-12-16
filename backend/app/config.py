@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,6 +17,7 @@ class Settings(BaseSettings):
     """Tried in order: when a model is overloaded the next one takes over."""
 
     database_url: str = f"sqlite:///{BACKEND_DIR / 'data' / 'guru.db'}"
+    sqlite_journal_mode: str = "WAL"
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     cookie_secure: bool = False
     """Set to true wherever the app is served over HTTPS."""
@@ -34,6 +36,31 @@ class Settings(BaseSettings):
     @property
     def origins(self) -> set[str]:
         return {origin.strip().rstrip("/") for origin in self.allowed_origins.split(",") if origin.strip()}
+
+    @property
+    def exact_origins(self) -> list[str]:
+        return sorted(origin for origin in self.origins if not origin.startswith("https://*."))
+
+    @property
+    def origin_regex(self) -> str | None:
+        patterns = [
+            rf"^https://[^/]+{re.escape(origin.removeprefix('https://*'))}$"
+            for origin in sorted(self.origins)
+            if origin.startswith("https://*.")
+        ]
+        return "|".join(patterns) if patterns else None
+
+    def origin_allowed(self, origin: str) -> bool:
+        clean = origin.rstrip("/")
+        if clean in self.origins:
+            return True
+        for pattern in self.origins:
+            if pattern.startswith("https://*.") and clean.startswith("https://"):
+                suffix = pattern.removeprefix("https://*")
+                host = clean.removeprefix("https://")
+                if host.endswith(suffix) and "/" not in host and len(host) > len(suffix):
+                    return True
+        return False
 
 
 @lru_cache

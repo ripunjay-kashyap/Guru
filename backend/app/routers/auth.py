@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.errors import AppError
+from app.examples import make_guest
 from app.models import Classroom, Enrollment, User
 from app.schemas import JoinClass, LanguageChoice, Me, SignIn, SignUp, StudentClass
 from app.security import (
@@ -14,6 +15,7 @@ from app.security import (
     current_student,
     current_user,
     end_session,
+    guest_limit,
     hash_password,
     optional_user,
     sign_in_limit,
@@ -38,6 +40,7 @@ def describe(db: Session, user: User) -> Me:
             "email": user.email,
             "role": user.role,
             "language": user.language,
+            "guest": user.guest_key is not None,
             "classes": classes,
         }
     )
@@ -85,6 +88,29 @@ def sign_in(body: SignIn, request: Request, response: Response, db: Db) -> Me:
         raise AppError(401, "wrong_credentials", "That email and password do not match.")
     start_session(db, user, response)
     return describe(db, user)
+
+
+@router.post("/auth/guest", status_code=201)
+def try_as_guest(body: LanguageChoice, request: Request, response: Response, db: Db) -> Me:
+    """Starts a private student and teacher pair for someone who wants to look around without an account."""
+    guest_limit.check(f"guest:{_client(request)}")
+    student = make_guest(db, body.language)
+    start_session(db, student, response)
+    return describe(db, student)
+
+
+@router.post("/auth/guest/switch")
+def switch_sides(request: Request, response: Response, db: Db, user: Annotated[User, Depends(current_user)]) -> Me:
+    """From the guest's student to their teacher, or back."""
+    other = None
+    if user.guest_key:
+        other = db.scalar(select(User).where(User.guest_key == user.guest_key, User.id != user.id))
+    if other is None:
+        raise AppError(403, "guests_only", "Only guests can switch between a student and a teacher.")
+    other.language = user.language
+    end_session(db, request, response)
+    start_session(db, other, response)
+    return describe(db, other)
 
 
 @router.post("/auth/signout", status_code=204)

@@ -29,6 +29,7 @@ interface ReviewProps {
 export function Review({ worksheet, onChange, onCancel }: ReviewProps) {
   const { t } = useLanguage()
   const isPractice = worksheet.parent_id !== null && worksheet.steps.length === 0
+  const lockedProblem = isPractice || worksheet.assignment !== null
   const nextId = useRef(worksheet.steps.length + 1)
   const [problemEdit, setProblemEdit] = useState<string | null>(null)
   const problem = problemEdit ?? worksheet.problem_text
@@ -79,14 +80,24 @@ export function Review({ worksheet, onChange, onCancel }: ReviewProps) {
 
   const photos = worksheet.problem_image ?? worksheet.work_image
   const nothingRead = photos && worksheet.steps.length === 0
+  const title = worksheet.assignment ? worksheet.assignment.title : isPractice ? t.practiceTitle : t.reviewTitle
+  const body = nothingRead
+    ? t.noWorkingFound
+    : worksheet.assignment
+      ? worksheet.steps.length > 0
+        ? t.reviewBody
+        : t.assignedBody
+      : isPractice
+        ? t.practiceBody
+        : t.reviewBody
   return (
     <form onSubmit={submit}>
-      <h1 className="text-3xl sm:text-4xl">{isPractice ? t.practiceTitle : t.reviewTitle}</h1>
-      <p className="mt-2 max-w-2xl text-lg text-ink-2">{isPractice ? t.practiceBody : nothingRead ? t.noWorkingFound : t.reviewBody}</p>
-      <div className={`mt-7 grid gap-8 ${photos ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]' : 'max-w-3xl'}`}>
+      <h1 className="text-3xl sm:text-4xl">{title}</h1>
+      <p className="mt-2 max-w-2xl text-lg text-ink-2">{body}</p>
+      <div className={`mt-7 grid gap-8 ${photos ? '@3xl/main:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]' : 'max-w-3xl'}`}>
         {photos && <Photos worksheet={worksheet} large />}
         <div>
-          {isPractice ? (
+          {lockedProblem ? (
             <ProblemCard worksheet={worksheet} />
           ) : (
             <div>
@@ -100,7 +111,7 @@ export function Review({ worksheet, onChange, onCancel }: ReviewProps) {
                 maxLength={4000}
                 required
                 rows={3}
-                className="field-sizing-content block w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 hover:border-ink-3"
+                className="field-sizing-content block w-full resize-y rounded-2xl border border-line bg-sheet px-4 py-3 hover:border-ink-3"
               />
               {problem.includes('$') && (
                 <p className="math-scroll mt-2 px-1 text-lg text-ink-2">
@@ -111,7 +122,7 @@ export function Review({ worksheet, onChange, onCancel }: ReviewProps) {
           )}
 
           <h2 className="mt-7 mb-2 font-semibold">{t.yourWorking}</h2>
-          <ol className="ruled overflow-hidden rounded-xl bg-sheet shadow-lift">
+          <ol className="ruled overflow-hidden card">
             {rows.map((row, index) => (
               <li key={row.id} className={`grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-start border-b border-rule last:border-b-0 ${row.unsure ? 'bg-marker/25' : ''}`}>
                 <span aria-hidden className="pt-4 text-center text-[0.9375rem] text-ink-3 tabular-nums">
@@ -159,7 +170,7 @@ export function Review({ worksheet, onChange, onCancel }: ReviewProps) {
                   disabled={rows.length === 1}
                   aria-label={t.removeLine(index + 1)}
                   title={t.removeLine(index + 1)}
-                  className="pressable m-2 grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-sunk hover:text-red disabled:invisible"
+                  className="pressable m-2 grid size-9 place-items-center rounded-full text-ink-3 hover:bg-sunk hover:text-red disabled:invisible"
                 >
                   <X aria-hidden className="size-4" />
                 </button>

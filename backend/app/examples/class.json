@@ -1,0 +1,424 @@
+{
+ "mistakes": [
+  {
+   "student": "Aarav",
+   "days_ago": 1,
+   "problem_text": "A bus moves at 54 km/h for 20 s. How far does it go?",
+   "steps": [
+    "d = v × t",
+    "d = 54 × 20",
+    "d = 1080 m"
+   ],
+   "error_step": 2,
+   "misconception": "unit_conversion",
+   "subject": "physics",
+   "topic": "kinematics",
+   "summary": {
+    "en": "Multiplied 54 km/h by 20 s without changing to 15 m/s.",
+    "hi": "54 km/h को 15 m/s में बदले बिना 20 s से गुणा कर दिया।"
+   },
+   "solved": false,
+   "question": {
+    "en": "Why can't I just multiply 54 by 20?",
+    "hi": "मैं 54 को 20 से सीधे गुणा क्यों नहीं कर सकता?"
+   }
+  },
+  {
+   "student": "Diya",
+   "days_ago": 2,
+   "problem_text": "A scooter moving at 36 km/h stops in 5 s. Find its acceleration.",
+   "steps": [
+    "v = u + at",
+    "0 = 36 + 5a",
+    "a = -7.2 m/s²"
+   ],
+   "error_step": 2,
+   "misconception": "unit_conversion",
+   "subject": "physics",
+   "topic": "kinematics",
+   "summary": {
+    "en": "Used 36 in place of 10 m/s for the starting speed.",
+    "hi": "शुरुआती चाल 10 m/s की जगह 36 रख दी।"
+   },
+   "solved": true
+  },
+  {
+   "student": "Farhan",
+   "days_ago": 4,
+   "problem_text": "A force of 2 N acts on a 400 g toy car. Find its acceleration.",
+   "steps": [
+    "F = ma",
+    "2 = 400a",
+    "a = 0.005 m/s²"
+   ],
+   "error_step": 2,
+   "misconception": "unit_conversion",
+   "subject": "physics",
+   "topic": "laws_of_motion",
+   "summary": {
+    "en": "Put the mass in grams into F = ma.",
+    "hi": "F = ma में द्रव्यमान ग्राम में ही रख दिया।"
+   },
+   "solved": false
+  },
+  {
+   "student": "Kavya",
+   "days_ago": 6,
+   "problem_text": "A cyclist covers 100 m at 18 km/h. How long does it take?",
+   "steps": [
+    "t = d / v",
+    "t = 100 / 18",
+    "t = 5.6 s"
+   ],
+   "error_step": 2,
+   "misconception": "unit_conversion",
+   "subject": "physics",
+   "topic": "kinematics",
+   "summary": {
+    "en": "Divided metres by km/h without changing to 5 m/s.",
+    "hi": "5 m/s में बदले बिना मीटर को km/h से भाग दिया।"
+   },
+   "solved": true
+  },
+  {
+   "student": "Aarav",
+   "days_ago": 3,
+   "problem_text": "Solve 3x - 8 = 13",
+   "steps": [
+    "3x = 13 - 8",
+    "3x = 5",
+    "x = 5/3"
+   ],
+   "error_step": 1,
+   "misconception": "sign_moving_terms",
+   "subject": "math",
+   "topic": "linear_equations",
+   "summary": {
+    "en": "Moved -8 across the equals sign without changing it to +8.",
+    "hi": "-8 को बराबर के पार ले जाकर +8 नहीं किया।"
+   },
+   "solved": true
+  },
+  {
+   "student": "Rohan",
+   "days_ago": 5,
+   "problem_text": "Solve 4x + 7 = 2x + 15",
+   "steps": [
+    "4x - 2x = 15 + 7",
+    "2x = 22",
+    "x = 11"
+   ],
+   "error_step": 1,
+   "misconception": "sign_moving_terms",
+   "subject": "math",
+   "topic": "linear_equations",
+   "summary": {
+    "en": "Kept +7 as +7 when it moved to the right.",
+    "hi": "+7 को दाईं ओर ले जाने पर भी +7 ही रहने दिया।"
+   },
+   "solved": false,
+   "question": {
+    "en": "How do I know when the sign has to change?",
+    "hi": "मुझे कैसे पता चले कि चिह्न कब बदलना है?"
+   }
+  },
+  {
+   "student": "Diya",
+   "days_ago": 9,
+   "problem_text": "Solve 5 - 2x = 11",
+   "steps": [
+    "-2x = 11 + 5",
+    "-2x = 16",
+    "x = -8"
+   ],
+   "error_step": 1,
+   "misconception": "sign_moving_terms",
+   "subject": "math",
+   "topic": "linear_equations",
+   "summary": {
+    "en": "Moved 5 to the right and added it when it should be taken away.",
+    "hi": "5 को दाईं ओर ले जाकर घटाने की जगह जोड़ दिया।"
+   },
+   "solved": true
+  },
+  {
+   "student": "Kavya",
+   "days_ago": 2,
+   "problem_text": "Solve 4(x - 3) = 20",
+   "steps": [
+    "4x - 3 = 20",
+    "4x = 23",
+    "x = 23/4"
+   ],
+   "error_step": 1,
+   "misconception": "partial_distribution",
+   "subject": "math",
+   "topic": "linear_equations",
+   "summary": {
+    "en": "Multiplied only the x by 4 and left the 3 as it was.",
+    "hi": "4 से सिर्फ़ x को गुणा किया, 3 को वैसा ही छोड़ दिया।"
+   },
+   "solved": false
+  },
+  {
+   "student": "Farhan",
+   "days_ago": 8,
+   "problem_text": "Expand and solve 2(3x + 1) = 14",
+   "steps": [
+    "6x + 1 = 14",
+    "6x = 13",
+    "x = 13/6"
+   ],
+   "error_step": 1,
+   "misconception": "partial_distribution",
+   "subject": "math",
+   "topic": "linear_equations",
+   "summary": {
+    "en": "Multiplied only the first term in the bracket by 2.",
+    "hi": "2 से कोष्ठक के सिर्फ़ पहले पद को गुणा किया।"
+   },
+   "solved": true
+  },
+  {
+   "student": "Rohan",
+   "days_ago": 1,
+   "problem_text": "Solve x² = 9x",
+   "steps": [
+    "x = 9"
+   ],
+   "error_step": 1,
+   "misconception": "lost_solution",
+   "subject": "math",
+   "topic": "quadratics",
+   "summary": {
+    "en": "Divided both sides by x and lost the solution x = 0.",
+    "hi": "दोनों ओर x से भाग दिया और हल x = 0 छूट गया।"
+   },
+   "solved": false,
+   "question": {
+    "en": "Is 0 really a solution here?",
+    "hi": "क्या यहाँ 0 सच में एक हल है?"
+   }
+  },
+  {
+   "student": "Rohan",
+   "days_ago": 10,
+   "problem_text": "Expand (x + 5)²",
+   "steps": [
+    "(x + 5)² = x² + 25"
+   ],
+   "error_step": 1,
+   "misconception": "square_of_sum",
+   "subject": "math",
+   "topic": "polynomials",
+   "summary": {
+    "en": "Squared each term and left out 10x.",
+    "hi": "हर पद का अलग वर्ग किया और 10x छोड़ दिया।"
+   },
+   "solved": true
+  }
+ ],
+ "right": [
+  {
+   "student": "Diya",
+   "days_ago": 1,
+   "problem_text": "Solve 7x - 4 = 24",
+   "steps": [
+    "7x = 28",
+    "x = 4"
+   ],
+   "subject": "math",
+   "topic": "linear_equations",
+   "understood": true
+  },
+  {
+   "student": "Kavya",
+   "days_ago": 3,
+   "problem_text": "A stone is dropped from 45 m. How long does it fall? (g = 10 m/s²)",
+   "steps": [
+    "h = ½gt²",
+    "45 = 5t²",
+    "t² = 9",
+    "t = 3 s"
+   ],
+   "subject": "physics",
+   "topic": "kinematics",
+   "understood": true
+  },
+  {
+   "student": "Rohan",
+   "days_ago": 4,
+   "problem_text": "Solve x² - 5x + 6 = 0",
+   "steps": [
+    "(x - 2)(x - 3) = 0",
+    "x = 2 or x = 3"
+   ],
+   "subject": "math",
+   "topic": "quadratics",
+   "understood": false
+  },
+  {
+   "student": "Rohan",
+   "days_ago": 7,
+   "problem_text": "Find the slope of the line through (1, 2) and (3, 8)",
+   "steps": [
+    "m = (8 - 2)/(3 - 1)",
+    "m = 3"
+   ],
+   "subject": "math",
+   "topic": "coordinate_geometry",
+   "understood": false
+  },
+  {
+   "student": "Farhan",
+   "days_ago": 5,
+   "problem_text": "A 2 kg block is pushed with 10 N on a smooth floor. Find its acceleration.",
+   "steps": [
+    "F = ma",
+    "10 = 2a",
+    "a = 5 m/s²"
+   ],
+   "subject": "physics",
+   "topic": "laws_of_motion",
+   "understood": false
+  },
+  {
+   "student": "Kavya",
+   "days_ago": 2,
+   "problem_text": "Solve 4x + 7 = 2x + 15",
+   "steps": [
+    "4x - 2x = 15 - 7",
+    "2x = 8",
+    "x = 4"
+   ],
+   "subject": "math",
+   "topic": "linear_equations",
+   "understood": true
+  },
+  {
+   "student": "Aarav",
+   "days_ago": 2,
+   "problem_text": "Solve 7x - 4 = 24",
+   "steps": [
+    "7x = 28",
+    "x = 4"
+   ],
+   "subject": "math",
+   "topic": "linear_equations",
+   "understood": true
+  },
+  {
+   "student": "Rohan",
+   "days_ago": 3,
+   "problem_text": "Solve 7x - 4 = 24",
+   "steps": [
+    "7x = 28",
+    "x = 4"
+   ],
+   "subject": "math",
+   "topic": "linear_equations",
+   "understood": false
+  },
+  {
+   "student": "Farhan",
+   "days_ago": 1,
+   "problem_text": "A bus moves at 54 km/h for 20 s. How far does it go?",
+   "steps": [
+    "v = 15 m/s",
+    "d = 15 × 20",
+    "d = 300 m"
+   ],
+   "subject": "physics",
+   "topic": "kinematics",
+   "understood": true
+  },
+  {
+   "student": "Diya",
+   "days_ago": 4,
+   "problem_text": "A 2 kg block is pushed with 10 N on a smooth floor. Find its acceleration.",
+   "steps": [
+    "F = ma",
+    "10 = 2a",
+    "a = 5 m/s²"
+   ],
+   "subject": "physics",
+   "topic": "laws_of_motion",
+   "understood": true
+  },
+  {
+   "student": "Kavya",
+   "days_ago": 5,
+   "problem_text": "A 2 kg block is pushed with 10 N on a smooth floor. Find its acceleration.",
+   "steps": [
+    "F = ma",
+    "10 = 2a",
+    "a = 5 m/s²"
+   ],
+   "subject": "physics",
+   "topic": "laws_of_motion",
+   "understood": true
+  }
+ ],
+ "assignments": [
+  {
+   "subject": "math",
+   "title": {
+    "en": "Moving terms across",
+    "hi": "पदों को दूसरी ओर ले जाना"
+   },
+   "problem_text": "Solve 4x + 7 = 2x + 15",
+   "due_in": 0,
+   "set_ago": 6
+  },
+  {
+   "subject": "math",
+   "title": {
+    "en": "Find every solution",
+    "hi": "हर हल ढूँढिए"
+   },
+   "problem_text": "Solve x² = 9x",
+   "due_in": 2,
+   "set_ago": 2
+  },
+  {
+   "subject": "math",
+   "title": {
+    "en": "One-step warm-up",
+    "hi": "छोटा अभ्यास"
+   },
+   "problem_text": "Solve 7x - 4 = 24",
+   "due_in": -1,
+   "set_ago": 4
+  },
+  {
+   "subject": "physics",
+   "title": {
+    "en": "Distance and units",
+    "hi": "दूरी और मात्रक"
+   },
+   "problem_text": "A bus moves at 54 km/h for 20 s. How far does it go?",
+   "due_in": 1,
+   "set_ago": 2
+  },
+  {
+   "subject": "physics",
+   "title": {
+    "en": "Force and acceleration",
+    "hi": "बल और त्वरण"
+   },
+   "problem_text": "A 2 kg block is pushed with 10 N on a smooth floor. Find its acceleration.",
+   "due_in": -2,
+   "set_ago": 7
+  },
+  {
+   "subject": "physics",
+   "title": {
+    "en": "A stone in free fall",
+    "hi": "मुक्त रूप से गिरता पत्थर"
+   },
+   "problem_text": "A stone is dropped from 45 m. How long does it fall? (g = 10 m/s²)",
+   "due_in": -1,
+   "set_ago": 5
+  }
+ ]
+}

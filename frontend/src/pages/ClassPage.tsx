@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, Link2, Pencil, RefreshCw, UserMinus } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { ClassAssignments } from '../components/ClassAssignments'
 import { Timeline } from '../components/Timeline'
 import { Button, buttonClass, Confirm, Dialog, ErrorNote, Field, LoadFailure, Loading, Select, Skeleton } from '../components/ui'
 import { api, ApiError } from '../lib/api'
@@ -60,6 +61,7 @@ export function ClassPage() {
   return (
     <>
       <Header data={data} />
+      <ClassAssignments classId={id} />
       {data.roster.length === 0 ? (
         <EmptyClass data={data} />
       ) : (
@@ -98,14 +100,14 @@ export function ClassPage() {
           <div className={`transition-opacity duration-150 ${isPlaceholderData ? 'opacity-60' : ''}`}>
             <Totals data={data} />
             {data.clusters.length === 0 ? (
-              <div className="mt-8 rounded-xl bg-sheet px-6 py-10 shadow-lift">
+              <div className="mt-8 card px-6 py-10">
                 <h2 className="text-xl">{t.noMistakesTitle}</h2>
                 <p className="mt-1.5 text-ink-2">{t.noMistakesBody}</p>
               </div>
             ) : (
               <>
                 <Misconceptions clusters={data.clusters} onOpen={(next) => set('m', next)} />
-                <div className="mt-8 rounded-xl bg-sheet p-5 shadow-lift">
+                <div className="mt-8 card p-5">
                   <Timeline days={data.timeline} />
                 </div>
               </>
@@ -181,7 +183,7 @@ function Header({ data }: { data: ClassDashboard }) {
             }}
             aria-label={t.renameTitle}
             title={t.renameTitle}
-            className="pressable ml-2 inline-grid size-9 place-items-center rounded-lg align-middle text-ink-3 hover:bg-pen-wash hover:text-ink"
+            className="pressable ml-2 inline-grid size-9 place-items-center rounded-full align-middle text-ink-3 hover:bg-pen-wash hover:text-ink"
           >
             <Pencil aria-hidden className="size-4" />
           </button>
@@ -195,7 +197,7 @@ function Header({ data }: { data: ClassDashboard }) {
             onClick={() => setDialog('code')}
             aria-label={t.changeCode}
             title={t.changeCode}
-            className="pressable grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-pen-wash hover:text-ink"
+            className="pressable grid size-9 place-items-center rounded-full text-ink-3 hover:bg-pen-wash hover:text-ink"
           >
             <RefreshCw aria-hidden className="size-4" />
           </button>
@@ -233,7 +235,7 @@ function Header({ data }: { data: ClassDashboard }) {
 function EmptyClass({ data }: { data: ClassDashboard }) {
   const { t } = useLanguage()
   return (
-    <div className="ruled mt-8 max-w-2xl rounded-xl bg-sheet py-10 pr-6 pl-[4.75rem] shadow-lift">
+    <div className="ruled mt-8 max-w-2xl card py-10 pr-6 pl-[4.75rem]">
       <h2 className="text-2xl">{t.emptyClassTitle}</h2>
       <p className="mt-2 text-ink-2">{t.emptyClassBody}</p>
       <p className="mt-6 font-mono text-4xl font-semibold tracking-[0.2em]">{data.join_code}</p>
@@ -249,12 +251,14 @@ function Totals({ data }: { data: ClassDashboard }) {
   const fixed = data.mistakes ? `${Math.round((data.solved_after_mistake / data.mistakes) * 100)}%` : '–'
   const tiles = [
     { label: t.problemsChecked, value: data.checked },
-    { label: t.mistakesFound, value: data.mistakes },
+    { label: t.rightFirst, value: data.right },
+    { label: t.couldExplain, value: data.understood, note: t.ofStudents(data.right) },
     { label: t.activeStudents, value: data.active_students, note: t.ofStudents(data.roster.length) },
+    { label: t.mistakesFound, value: data.mistakes },
     { label: t.fixedLater, value: fixed },
   ]
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-rule shadow-lift lg:grid-cols-4">
+    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[1.625rem] border border-line bg-rule shadow-lift sm:grid-cols-3">
       {tiles.map((tile) => (
         <div key={tile.label} className="flex flex-col-reverse justify-end bg-sheet px-5 py-4">
           <dd className="mt-0.5 text-3xl font-semibold">
@@ -295,7 +299,7 @@ function Misconceptions({ clusters, onOpen }: { clusters: Cluster[]; onOpen: (sl
         {t.misconceptions}
       </h2>
       <p className="mt-1 text-ink-2">{t.misconceptionsHint}</p>
-      <div className="mt-4 overflow-hidden rounded-xl bg-sheet shadow-lift">
+      <div className="mt-4 overflow-hidden card">
         <div aria-hidden className={`hidden gap-5 border-b border-line px-5 py-2.5 text-[0.9375rem] text-ink-3 sm:grid ${columns}`}>
           <span>{t.colMisconception}</span>
           <span>{t.colMistakes}</span>
@@ -358,15 +362,16 @@ function Roster({ classId, rows }: { classId: string; rows: RosterRow[] }) {
       <h2 id="roster" className="text-2xl">
         {t.roster}
       </h2>
-      <div className="relative mt-4 overflow-x-auto rounded-xl bg-sheet shadow-lift">
+      <div className="relative mt-4 overflow-x-auto card">
         <table className="w-full min-w-lg text-left">
           <thead className="text-[0.9375rem] text-ink-3">
-            <tr className="border-b border-line [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-normal [&>th:first-child]:pl-5 lg:[&>th]:px-5">
+            <tr className="border-b border-line [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-normal [&>th:first-child]:pl-5 @3xl/main:[&>th]:px-5">
               <th scope="col">{t.colName}</th>
               <th scope="col" className="text-right">{t.colChecked}</th>
               <th scope="col" className="text-right">{t.colMistakes}</th>
               <th scope="col" className="text-right">{t.colFixed}</th>
-              <th scope="col" className="max-lg:hidden">
+              <th scope="col" className="text-right">{t.colExplained}</th>
+              <th scope="col" className="@max-3xl/main:hidden">
                 {t.colTop}
               </th>
               <th scope="col">{t.colActive}</th>
@@ -377,15 +382,16 @@ function Roster({ classId, rows }: { classId: string; rows: RosterRow[] }) {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-b border-rule last:border-b-0 [&>td]:px-3 [&>td]:py-3 [&>th]:py-3 [&>th]:pl-5 [&>th]:pr-3 lg:[&>td]:px-5">
+              <tr key={row.id} className="border-b border-rule last:border-b-0 [&>td]:px-3 [&>td]:py-3 [&>th]:py-3 [&>th]:pl-5 [&>th]:pr-3 @3xl/main:[&>td]:px-5">
                 <th scope="row" title={row.name} className="max-w-52 font-semibold">
                   <span className="block truncate">{row.name}</span>
-                  <span className="block text-[0.9375rem] font-normal text-ink-3 lg:hidden">{pick(row.top_misconception)}</span>
+                  <span className="block text-[0.9375rem] font-normal text-ink-3 @3xl/main:hidden">{pick(row.top_misconception)}</span>
                 </th>
                 <td className="text-right tabular-nums">{row.checked}</td>
                 <td className="text-right tabular-nums">{row.mistakes}</td>
                 <td className="text-right tabular-nums">{row.solved}</td>
-                <td className="text-ink-2 max-lg:hidden">{pick(row.top_misconception) || '–'}</td>
+                <td className="text-right whitespace-nowrap tabular-nums">{row.right ? t.ofRight(row.understood, row.right) : '–'}</td>
+                <td className="text-ink-2 @max-3xl/main:hidden">{pick(row.top_misconception) || '–'}</td>
                 <td className="whitespace-nowrap text-ink-2">{row.last_active ? date(row.last_active) : t.never}</td>
                 <td className="w-12 !pl-0">
                   <button
@@ -393,7 +399,7 @@ function Roster({ classId, rows }: { classId: string; rows: RosterRow[] }) {
                     onClick={() => setRemoving(row)}
                     aria-label={t.removeStudentLabel(row.name)}
                     title={t.removeStudentLabel(row.name)}
-                    className="pressable grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-red-wash hover:text-red"
+                    className="pressable grid size-9 place-items-center rounded-full text-ink-3 hover:bg-red-wash hover:text-red"
                   >
                     <UserMinus aria-hidden className="size-4" />
                   </button>

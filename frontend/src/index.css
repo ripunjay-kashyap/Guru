@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter-tight/wght.css';
 @import '@fontsource-variable/anek-latin/wdth.css';
 @import '@fontsource-variable/anek-devanagari/wght.css';
 @import '@fontsource/kalam/latin-400.css';
@@ -9,53 +10,61 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* Light is a ruled school notebook marked in red pen. Dark is the blackboard, written on in chalk. */
+/* Near-black on soft grey. Colour is kept for the pens: the student writes in blue, marks are red and green. */
 :root {
   color-scheme: light;
-  --desk: #e9eef7;
+  --desk: #f6f7f9;
   --sheet: #ffffff;
-  --sunk: #f3f6fc;
-  --rule: #dce5f3;
-  --line: #c9d5ea;
+  --sunk: #f1f1f4;
+  --rule: #ececef;
+  --line: #e2e2e6;
   --margin: #f0a3ad;
-  --ink: #161f47;
-  --ink-2: #4c5881;
-  --ink-3: #5d688f;
-  --pen: #2b3fbf;
-  --pen-strong: #2030a0;
+  --ink: #1d1d1f;
+  --ink-2: #515156;
+  --ink-3: #66666b;
+  --pen: #1d1d1f;
+  --pen-strong: #000000;
   --on-pen: #ffffff;
-  --pen-wash: #e6eafb;
-  --red: #c81e37;
+  --pen-wash: #ededf0;
+  --blue: #2b4fd0;
+  --blue-wash: #e9eefc;
+  --apple-blue: #007aff;
+  --apple-blue-wash: rgb(0 122 255 / 0.14);
+  --red: #d70015;
   --red-wash: #fdecee;
-  --green: #17734a;
-  --green-wash: #e4f4ec;
-  --marker: #ffe675;
-  --marker-ink: #4d3f00;
-  --lift: 0 1px 2px rgb(22 31 71 / 0.06), 0 8px 24px -12px rgb(22 31 71 / 0.18);
+  --green: #147d3f;
+  --green-wash: #e8f6ee;
+  --marker: #fef08a;
+  --marker-ink: #1d1d1f;
+  --lift: 0 10px 32px rgb(29 29 31 / 0.08);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --desk: #0f1f1a;
-  --sheet: #17302a;
-  --sunk: #122620;
-  --rule: #21413a;
-  --line: #33584e;
+  --desk: #111113;
+  --sheet: #1c1c1f;
+  --sunk: #26262a;
+  --rule: #2a2a2e;
+  --line: #35353a;
   --margin: #8d4a55;
-  --ink: #eff6f1;
-  --ink-2: #b4cabf;
-  --ink-3: #8fab9f;
-  --pen: #f3d364;
-  --pen-strong: #ffe48a;
-  --on-pen: #1d2a12;
-  --pen-wash: #2c4234;
-  --red: #ff9a9f;
-  --red-wash: #3b2b2d;
-  --green: #86deae;
-  --green-wash: #1d4436;
-  --marker: #f3d364;
-  --marker-ink: #2a2300;
-  --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -14px rgb(0 0 0 / 0.6);
+  --ink: #f5f5f7;
+  --ink-2: #c7c7cc;
+  --ink-3: #a0a0a6;
+  --pen: #f5f5f7;
+  --pen-strong: #ffffff;
+  --on-pen: #1d1d1f;
+  --pen-wash: #2c2c31;
+  --blue: #8fb0ff;
+  --blue-wash: #22304f;
+  --apple-blue: #0a84ff;
+  --apple-blue-wash: rgb(10 132 255 / 0.18);
+  --red: #ff6961;
+  --red-wash: #3b1d22;
+  --green: #30d158;
+  --green-wash: #143326;
+  --marker: #facc15;
+  --marker-ink: #1d1d1f;
+  --lift: 0 12px 32px rgb(0 0 0 / 0.35);
 }
 
 /* Two columns from 896px: a small laptop, or a larger one zoomed in, should still show the working beside the tutor. */
@@ -77,6 +86,10 @@
   --color-pen-strong: var(--pen-strong);
   --color-on-pen: var(--on-pen);
   --color-pen-wash: var(--pen-wash);
+  --color-blue: var(--blue);
+  --color-blue-wash: var(--blue-wash);
+  --color-apple-blue: var(--apple-blue);
+  --color-apple-blue-wash: var(--apple-blue-wash);
   --color-red: var(--red);
   --color-red-wash: var(--red-wash);
   --color-green: var(--green);
@@ -84,7 +97,7 @@
   --color-marker: var(--marker);
   --color-marker-ink: var(--marker-ink);
   --shadow-lift: var(--lift);
-  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Tight Variable', 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
   --font-hand: 'Kalam', 'Anek Devanagari Variable', cursive;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -98,7 +111,7 @@
   }
   body {
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.5;
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -109,7 +122,7 @@
     text-wrap: balance;
     line-height: 1.15;
     font-weight: 650;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.02em;
   }
   :lang(hi) :is(h1, h2, h3) {
     letter-spacing: 0;
@@ -129,6 +142,10 @@
   button:disabled {
     cursor: not-allowed;
   }
+  /* `hidden` wins over a display class on the same element. */
+  [hidden] {
+    display: none !important;
+  }
   :focus-visible {
     outline: 2px solid var(--pen);
     outline-offset: 2px;
@@ -145,6 +162,13 @@
   }
 }
 
+@utility card {
+  border: 1px solid var(--line);
+  border-radius: 1.625rem;
+  background: var(--sheet);
+  box-shadow: var(--lift);
+}
+
 /* A long formula scrolls inside its own line and never widens the page. */
 @utility math-scroll {
   overflow-x: auto;
@@ -156,6 +180,18 @@
 @utility ruled {
   background-image:
     linear-gradient(to right, transparent 3.25rem, var(--margin) 3.25rem, var(--margin) calc(3.25rem + 1px), transparent calc(3.25rem + 1px));
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@utility cursor-red-pen {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23d70015' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' fill='%23fdecee'/%3E%3C/svg%3E")
+      2 22,
+    pointer;
 }
 
 @utility pressable {
@@ -175,6 +211,14 @@
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% 0);
   }
 }
 @keyframes rise {
@@ -202,6 +246,25 @@
   animation: draw 420ms var(--ease-in-out) both;
   animation-delay: var(--delay, 0ms);
 }
+/* A line appearing under the pen, left to right. */
+@utility written {
+  animation: write var(--time, 600ms) linear both;
+  animation-delay: var(--delay, 0ms);
+}
+/* Maths on the whiteboard is handwriting too. Roots and tall brackets keep the typeset shapes they are drawn with. */
+@utility chalk {
+  font-family: var(--font-hand);
+  & .katex :is(.mord, .mbin, .mrel, .mopen, .mclose, .mpunct, .mathnormal, .mathrm, .text):not(.delimsizing, .sqrt, .amsrm) {
+    font-family: 'Kalam', KaTeX_Main;
+    font-style: normal;
+  }
+}
+@utility swing {
+  transition: transform 900ms var(--ease-in-out);
+}
+@utility ride {
+  transition: transform 1300ms var(--ease-in-out);
+}
 @utility animate-rise {
   animation: rise 240ms var(--ease-out) both;
   animation-delay: var(--delay, 0ms);
@@ -228,10 +291,50 @@
 
 dialog {
   &::backdrop {
-    background: rgb(10 16 40 / 0.45);
+    background: rgb(0 0 0 / 0.45);
     transition: opacity 200ms ease;
     @starting-style {
       opacity: 0;
     }
   }
+}
+
+/* Sliding active pill inside Segmented controls */
+.mode-tabs-wrap {
+  position: relative;
+}
+
+.mode-slider {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 9999px;
+  background: var(--pen);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  transition:
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.brand-mark {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brand-mark:hover {
+  transform: scale(1.08);
+}
+
+html.theme-switching,
+html.theme-switching body,
+html.theme-switching aside,
+html.theme-switching header,
+html.theme-switching main,
+html.theme-switching .card {
+  transition:
+    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
