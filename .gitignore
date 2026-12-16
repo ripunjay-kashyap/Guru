@@ -1,0 +1,47 @@
+# Private project brief
+main.md
+
+# Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Agent tooling
+.agents/
+.claude/
+
+# Dependencies
+node_modules/
+.venv/
+
+# Build outputs and caches
+dist/
+build/
+*.egg-info/
+*.tsbuildinfo
+coverage/
+.coverage
+htmlcov/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vite/
+
+# Runtime data
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

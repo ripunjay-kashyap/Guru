@@ -1,0 +1,303 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource-variable/anek-devanagari/wght.css';
+@import '@fontsource/kalam/latin-400.css';
+@import '@fontsource/kalam/devanagari-400.css';
+@import '@fontsource/kalam/latin-700.css';
+@import '@fontsource/kalam/devanagari-700.css';
+@import 'katex/dist/katex.min.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* premotio Design System tokens + Guru semantic mappings */
+:root {
+  color-scheme: light;
+
+  /* premotio Page Surfaces & Palette */
+  --page-bg: #F6F7F9;
+  --header-bg: #F6F7F9;
+  --text-primary: #1D1D1F;
+  --bg: #F6F7F9;
+  --on-fg: #FFFFFF;
+  --fg: #1D1D1F;
+  --logo: #000000;
+  --fg-muted: #6E6E73;
+  --inverse-muted: #98989D;
+  --alpha-01: rgba(29, 29, 31, 0.1);
+  --alpha-02: rgba(255, 255, 255, 0.5);
+
+  /* premotio Spacing, Radii, Elevation & Motion */
+  --space-1: 3px;
+  --space-2: 4px;
+  --space-3: 5px;
+  --space-4: 6px;
+  --space-5: 11px;
+  --space-6: 13px;
+  --space-7: 16px;
+  --space-8: 19px;
+  --space-9: 21px;
+  --space-10: 27px;
+  --space-11: 29px;
+  --space-12: 33px;
+  --space-13: 37px;
+  --space-14: 42px;
+  --space-15: 48px;
+  --space-16: 53px;
+  --space-17: 69px;
+  --space-18: 85px;
+  --radius-2xs: 26.5555px;
+  --radius-xs: 34.5222px;
+  --radius-pill: 999px;
+  --shadow-xs: rgba(29, 29, 31, 0.12) 0px 10.6222px 31.8666px 0px;
+  --transition-1: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Guru Semantic Aliases */
+  --desk: var(--page-bg);
+  --sheet: var(--on-fg);
+  --sunk: #ECECEF;
+  --rule: rgba(29, 29, 31, 0.08);
+  --line: var(--alpha-01);
+  --margin: #f0a3ad;
+  --ink: var(--fg);
+  --ink-2: var(--fg-muted);
+  --ink-3: #86868B;
+  --pen: var(--fg);
+  --pen-strong: var(--logo);
+  --on-pen: var(--on-fg);
+  --pen-wash: rgba(29, 29, 31, 0.07);
+  --red: #d70015;
+  --red-wash: #fdecee;
+  --green: #147d3f;
+  --green-wash: #e8f6ee;
+  --marker: #fef08a;
+  --marker-ink: #1D1D1F;
+  --lift: var(--shadow-xs);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page-bg: #111113;
+  --header-bg: #111113;
+  --text-primary: #F5F5F7;
+  --bg: #111113;
+  --on-fg: #1C1C1F;
+  --fg: #F5F5F7;
+  --logo: #FFFFFF;
+  --fg-muted: #98989D;
+  --inverse-muted: #6E6E73;
+  --alpha-01: rgba(245, 245, 247, 0.12);
+  --alpha-02: rgba(28, 28, 31, 0.6);
+
+  --desk: var(--page-bg);
+  --sheet: var(--on-fg);
+  --sunk: #26262A;
+  --rule: rgba(245, 245, 247, 0.08);
+  --line: var(--alpha-01);
+  --margin: #8d4a55;
+  --ink: var(--fg);
+  --ink-2: #C7C7CC;
+  --ink-3: var(--fg-muted);
+  --pen: var(--fg);
+  --pen-strong: var(--logo);
+  --on-pen: #1D1D1F;
+  --pen-wash: rgba(245, 245, 247, 0.1);
+  --red: #ff6961;
+  --red-wash: #3b1d22;
+  --green: #30d158;
+  --green-wash: #143326;
+  --marker: #facc15;
+  --marker-ink: #1D1D1F;
+  --lift: 0 10.6222px 31.8666px 0 rgb(0 0 0 / 0.45);
+}
+
+/* Two columns from 896px: a small laptop, or a larger one zoomed in, should still show the working beside the tutor. */
+@theme {
+  --breakpoint-lg: 56rem;
+}
+
+@theme inline {
+  --color-page-bg: var(--page-bg);
+  --color-header-bg: var(--header-bg);
+  --color-text-primary: var(--text-primary);
+  --color-bg: var(--bg);
+  --color-on-fg: var(--on-fg);
+  --color-fg: var(--fg);
+  --color-logo: var(--logo);
+  --color-fg-muted: var(--fg-muted);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-desk: var(--desk);
+  --color-sheet: var(--sheet);
+  --color-sunk: var(--sunk);
+  --color-rule: var(--rule);
+  --color-line: var(--line);
+  --color-margin: var(--margin);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-pen: var(--pen);
+  --color-pen-strong: var(--pen-strong);
+  --color-on-pen: var(--on-pen);
+  --color-pen-wash: var(--pen-wash);
+  --color-red: var(--red);
+  --color-red-wash: var(--red-wash);
+  --color-green: var(--green);
+  --color-green-wash: var(--green-wash);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --radius-2xs: var(--radius-2xs);
+  --radius-xs: var(--radius-xs);
+  --radius-pill: var(--radius-pill);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-lift: var(--lift);
+  --font-sans: 'Inter Tight', 'Anek Latin Variable', 'Anek Devanagari Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-hand: 'Kalam', 'Anek Devanagari Variable', cursive;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    background: var(--page-bg);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    background: var(--page-bg);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+  }
+  :lang(hi) :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pen);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--marker);
+    color: var(--marker-ink);
+  }
+  .katex {
+    font-size: 1.08em;
+  }
+  .katex-display {
+    margin: 0.25em 0;
+  }
+}
+
+/* A long formula scrolls inside its own line and never widens the page. */
+@utility math-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+/* Feint rules with a red margin, like the paper the working was written on. */
+@utility ruled {
+  background-image:
+    linear-gradient(to right, transparent 3.25rem, var(--margin) 3.25rem, var(--margin) calc(3.25rem + 1px), transparent calc(3.25rem + 1px));
+}
+
+@utility pressable {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+  &:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@utility pen-stroke {
+  stroke-dasharray: 1;
+  animation: draw 420ms var(--ease-in-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@utility animate-rise {
+  animation: rise 240ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@utility animate-sweep {
+  animation: sweep 1.8s linear infinite;
+}
+@utility skeleton {
+  background: var(--rule);
+  border-radius: 6px;
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+dialog {
+  &::backdrop {
+    background: rgb(10 16 40 / 0.45);
+    transition: opacity 200ms ease;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}

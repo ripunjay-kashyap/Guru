@@ -1,0 +1,205 @@
+"""The fixed vocabulary that mistakes are grouped by: misconceptions and syllabus topics."""
+
+MISCONCEPTIONS: dict[str, tuple[str, str, str, str]] = {
+    # slug: (English name, Hindi name, English description, Hindi description)
+    "sign_moving_terms": (
+        "Sign error when moving terms",
+        "पद को दूसरी ओर ले जाने में चिह्न की गलती",
+        "A term crosses the equals sign but keeps its old sign.",
+        "पद बराबर के चिह्न के पार जाता है, पर उसका चिह्न नहीं बदला जाता।",
+    ),
+    "sign_in_brackets": (
+        "Sign error when opening brackets",
+        "कोष्ठक खोलने में चिह्न की गलती",
+        "A minus sign in front of a bracket is applied to the first term only.",
+        "कोष्ठक के बाहर का ऋण चिह्न केवल पहले पद पर लगाया जाता है।",
+    ),
+    "partial_distribution": (
+        "Bracket only partly multiplied out",
+        "कोष्ठक का अधूरा गुणा",
+        "The outside factor multiplies the first term in the bracket but not the others.",
+        "बाहर का गुणक केवल पहले पद से गुणा किया जाता है, बाकी पदों से नहीं।",
+    ),
+    "square_of_sum": (
+        "Squaring a sum term by term",
+        "योग का वर्ग अलग-अलग करना",
+        "Treats (a + b)² as a² + b² and loses the 2ab term.",
+        "(a + b)² को a² + b² मान लिया जाता है और 2ab पद छूट जाता है।",
+    ),
+    "root_of_sum": (
+        "Splitting a root over a sum",
+        "योग के मूल को अलग-अलग करना",
+        "Treats √(a + b) as √a + √b.",
+        "√(a + b) को √a + √b मान लिया जाता है।",
+    ),
+    "cancelling_terms": (
+        "Cancelling terms instead of factors",
+        "गुणनखंड की जगह पद काटना",
+        "Cancels something that is added, not multiplied, across a fraction.",
+        "भिन्न में जो चीज़ जोड़ी गई है, उसे गुणनखंड समझकर काट दिया जाता है।",
+    ),
+    "fraction_operations": (
+        "Fraction arithmetic",
+        "भिन्न की गणना",
+        "Adds, divides or simplifies fractions incorrectly.",
+        "भिन्नों को गलत ढंग से जोड़ना, भाग देना या सरल करना।",
+    ),
+    "exponent_log_rules": (
+        "Misusing exponent or log rules",
+        "घातांक या लघुगणक के नियमों का गलत प्रयोग",
+        "For example log(a + b) = log a + log b, or multiplying powers where they should be added.",
+        "जैसे log(a + b) = log a + log b मानना, या घातों को जोड़ने की जगह गुणा करना।",
+    ),
+    "lost_solution": (
+        "Losing a solution",
+        "एक हल छूट जाना",
+        "Divides by the unknown, or takes only the positive root, so a valid solution disappears.",
+        "अज्ञात से भाग देने या केवल धनात्मक मूल लेने से एक सही हल छूट जाता है।",
+    ),
+    "extraneous_solution": (
+        "Keeping a solution that does not fit",
+        "अमान्य हल को रखना",
+        "Does not check answers against the original equation, domain or physical situation.",
+        "उत्तर को मूल समीकरण, प्रांत या भौतिक स्थिति में जाँचा नहीं जाता।",
+    ),
+    "inequality_flip": (
+        "Not flipping an inequality",
+        "असमिका का चिह्न न पलटना",
+        "Multiplies or divides by a negative number without reversing the inequality.",
+        "ऋणात्मक संख्या से गुणा या भाग करने पर असमिका का चिह्न नहीं पलटा जाता।",
+    ),
+    "trig_values_identities": (
+        "Wrong trig value or identity",
+        "त्रिकोणमितीय मान या सर्वसमिका की गलती",
+        "Recalls a standard angle or identity incorrectly.",
+        "मानक कोण का मान या सर्वसमिका गलत याद होना।",
+    ),
+    "chain_rule": (
+        "Forgetting the chain rule",
+        "शृंखला नियम भूलना",
+        "Differentiates the outer function but not the inner one.",
+        "बाहरी फलन का अवकलन किया जाता है, पर भीतरी का नहीं।",
+    ),
+    "product_quotient_rule": (
+        "Product or quotient rule",
+        "गुणन या भागफल नियम की गलती",
+        "Multiplies the derivatives together, or mixes up the order or sign in the quotient rule.",
+        "अवकलजों को सीधे गुणा कर देना, या भागफल नियम में क्रम या चिह्न उलट देना।",
+    ),
+    "integration_method": (
+        "Integration technique",
+        "समाकलन विधि की गलती",
+        "Wrong antiderivative, sign in integration by parts, or limits not changed after a substitution.",
+        "गलत प्रतिअवकलज, खंडशः समाकलन में चिह्न की गलती, या प्रतिस्थापन के बाद सीमाएँ न बदलना।",
+    ),
+    "counting_order": (
+        "Mixing up permutations and combinations",
+        "क्रमचय और संचय में भ्रम",
+        "Counts arrangements when order does not matter, or the other way round.",
+        "जहाँ क्रम का महत्व नहीं है वहाँ भी क्रम गिनना, या इसका उलटा।",
+    ),
+    "formula_recall": (
+        "Formula remembered wrongly",
+        "सूत्र गलत याद होना",
+        "A standard formula is missing a factor or has the wrong form.",
+        "मानक सूत्र में कोई गुणक छूट गया है या उसका रूप गलत है।",
+    ),
+    "arithmetic_slip": (
+        "Calculation slip",
+        "गणना की चूक",
+        "The method is right but a sum, product or division is worked out wrongly.",
+        "विधि सही है, पर जोड़, गुणा या भाग में चूक हुई है।",
+    ),
+    "unit_conversion": (
+        "Unit conversion",
+        "मात्रक परिवर्तन की गलती",
+        "Uses km/h, cm, grams or minutes without converting, or converts by the wrong factor.",
+        "km/h, cm, ग्राम या मिनट को बिना बदले या गलत गुणक से बदलकर प्रयोग करना।",
+    ),
+    "direction_sign": (
+        "Direction and sign convention",
+        "दिशा और चिह्न परिपाटी",
+        "Opposite directions are given the same sign, for example deceleration or lens distances.",
+        "विपरीत दिशाओं को एक ही चिह्न देना, जैसे मंदन या लेंस की दूरियाँ।",
+    ),
+    "vector_components": (
+        "Resolving vectors",
+        "सदिश के घटक",
+        "Swaps sine and cosine, or adds vectors as if they were plain numbers.",
+        "ज्या और कोज्या की अदला-बदली, या सदिशों को साधारण संख्याओं की तरह जोड़ना।",
+    ),
+    "missing_force": (
+        "Missing or extra force",
+        "छूटा हुआ या अतिरिक्त बल",
+        "Leaves out friction, tension or the normal force, or adds one that does not act.",
+        "घर्षण, तनाव या अभिलंब बल छूट जाना, या ऐसा बल जोड़ना जो लगता ही नहीं।",
+    ),
+    "formula_conditions": (
+        "Formula used where it does not apply",
+        "सूत्र का गलत स्थिति में प्रयोग",
+        "For example, constant-acceleration equations when the acceleration changes.",
+        "जैसे त्वरण बदल रहा हो, फिर भी अचर त्वरण के समीकरण लगाना।",
+    ),
+    "energy_accounting": (
+        "Leaving out an energy term",
+        "ऊर्जा का कोई पद छूटना",
+        "Forgets work done by friction, rotational energy, or initial kinetic energy.",
+        "घर्षण का कार्य, घूर्णन ऊर्जा या प्रारंभिक गतिज ऊर्जा भूल जाना।",
+    ),
+    "misread_problem": (
+        "Misread or miscopied value",
+        "मान गलत पढ़ना या उतारना",
+        "Works with a number or condition that is not the one in the problem.",
+        "प्रश्न में दिए मान या शर्त की जगह कोई और मान लेना।",
+    ),
+}
+
+TOPICS: dict[str, tuple[str, str]] = {
+    "arithmetic": ("Arithmetic and number systems", "अंकगणित और संख्या पद्धति"),
+    "linear_equations": ("Linear equations", "रैखिक समीकरण"),
+    "quadratics": ("Quadratic equations", "द्विघात समीकरण"),
+    "polynomials": ("Polynomials", "बहुपद"),
+    "exponents_logs": ("Exponents and logarithms", "घातांक और लघुगणक"),
+    "inequalities": ("Inequalities", "असमिकाएँ"),
+    "sequences": ("Sequences and series", "अनुक्रम और श्रेणी"),
+    "trigonometry": ("Trigonometry", "त्रिकोणमिति"),
+    "geometry": ("Geometry and mensuration", "ज्यामिति और क्षेत्रमिति"),
+    "coordinate_geometry": ("Coordinate geometry", "निर्देशांक ज्यामिति"),
+    "complex_numbers": ("Complex numbers", "सम्मिश्र संख्याएँ"),
+    "combinatorics": ("Permutations and combinations", "क्रमचय और संचय"),
+    "binomial": ("Binomial theorem", "द्विपद प्रमेय"),
+    "probability": ("Probability and statistics", "प्रायिकता और सांख्यिकी"),
+    "functions": ("Sets, relations and functions", "समुच्चय, संबंध और फलन"),
+    "matrices": ("Matrices and determinants", "आव्यूह और सारणिक"),
+    "limits": ("Limits and continuity", "सीमा और सांतत्य"),
+    "differentiation": ("Differentiation", "अवकलन"),
+    "derivative_applications": ("Applications of derivatives", "अवकलज के अनुप्रयोग"),
+    "integration": ("Integration", "समाकलन"),
+    "differential_equations": ("Differential equations", "अवकल समीकरण"),
+    "vectors_3d": ("Vectors and 3D geometry", "सदिश और त्रिविमीय ज्यामिति"),
+    "units": ("Units and measurement", "मात्रक और मापन"),
+    "kinematics": ("Motion", "गति"),
+    "laws_of_motion": ("Laws of motion", "गति के नियम"),
+    "work_energy": ("Work, energy and power", "कार्य, ऊर्जा और शक्ति"),
+    "momentum": ("Momentum and collisions", "संवेग और संघट्ट"),
+    "rotation": ("Rotational motion", "घूर्णन गति"),
+    "gravitation": ("Gravitation", "गुरुत्वाकर्षण"),
+    "matter": ("Solids and fluids", "ठोस और तरल"),
+    "thermodynamics": ("Heat and thermodynamics", "ऊष्मा और ऊष्मागतिकी"),
+    "oscillations": ("Oscillations", "दोलन"),
+    "waves": ("Waves and sound", "तरंगें और ध्वनि"),
+    "electrostatics": ("Electrostatics", "स्थिरवैद्युतिकी"),
+    "current_electricity": ("Current electricity", "विद्युत धारा"),
+    "magnetism": ("Magnetism", "चुंबकत्व"),
+    "induction_ac": ("Induction and AC", "विद्युत चुंबकीय प्रेरण और AC"),
+    "optics": ("Optics", "प्रकाशिकी"),
+    "modern_physics": ("Modern physics", "आधुनिक भौतिकी"),
+    "other": ("Other", "अन्य"),
+}
+
+
+def topic_name(slug: str | None) -> dict[str, str] | None:
+    if slug is None:
+        return None
+    en, hi = TOPICS.get(slug, TOPICS["other"])
+    return {"en": en, "hi": hi}
