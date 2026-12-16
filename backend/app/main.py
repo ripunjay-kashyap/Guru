@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
@@ -13,7 +14,7 @@ from app.db import SessionLocal, migrate
 from app.errors import AppError
 from app.gemini.client import GeminiError
 from app.models import Misconception
-from app.routers import auth, classes, speech, worksheets
+from app.routers import assignments, auth, classes, speech, worksheets
 from app.taxonomy import MISCONCEPTIONS
 from app.tutor.jobs import recover_interrupted
 
@@ -58,13 +59,24 @@ async def protect(request: Request, call_next: Callable[[Request], Awaitable[Res
     origin = request.headers.get("origin")
     if request.method not in ("GET", "HEAD", "OPTIONS") and origin:
         same_host = origin.split("://", 1)[-1] == request.headers.get("host")
-        if not same_host and origin.rstrip("/") not in get_settings().origins:
+        if not same_host and not get_settings().origin_allowed(origin):
             return _error(AppError(403, "bad_origin", "This request came from a site that is not allowed."))
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
     return response
+
+
+_settings = get_settings()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_settings.exact_origins,
+    allow_origin_regex=_settings.origin_regex,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def _error(error: AppError) -> JSONResponse:
@@ -104,6 +116,7 @@ def health() -> dict[str, str]:
 app.include_router(auth.router)
 app.include_router(worksheets.router)
 app.include_router(classes.router)
+app.include_router(assignments.router)
 app.include_router(speech.router)
 
 

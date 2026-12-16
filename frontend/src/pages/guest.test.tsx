@@ -9,7 +9,7 @@ const problems: ReadyProblem[] = [
   { id: 'ball', title: { en: 'A perfect answer. Is it yours?', hi: 'एकदम सही उत्तर' }, problem_text: 'A ball is thrown up at 20 m/s.', outcome: 'correct' },
   { id: 'train', title: { en: 'A train, and its units', hi: 'रेलगाड़ी' }, problem_text: 'A train moves at 72 km/h.', outcome: 'error' },
 ]
-const empty = { worksheets: [], has_more: false, checked: 0, solved: 0, patterns: [] }
+const empty = { worksheets: [], has_more: false, checked: 0, solved: 0, topics: [], patterns: [] }
 const dashboard: ClassDashboard = {
   id: 'c1', name: 'Example class', join_code: 'ABC234', checked: 8, mistakes: 3, active_students: 2, solved_after_mistake: 1, right: 5, understood: 2,
   clusters: [], timeline: [],
@@ -20,6 +20,7 @@ it('starts from the first page with one press, and opens an example', async () =
   const { user, calls, router } = openApp('/', {
     'GET /me': () => null,
     'POST /auth/guest': () => guest,
+    'GET /assignments': () => [],
     'GET /worksheets': () => empty,
     'GET /examples': () => problems,
     'POST /examples/train': () => worksheet({ example: true }),
@@ -40,23 +41,29 @@ it('says so when a guest visit cannot start', async () => {
   expect(await screen.findByText(/That was a lot in a short time/)).toBeInTheDocument()
 })
 
-it('switches to the teacher, straight into the example class, and back', async () => {
+it('switches to the teacher, opens the example class, and back', async () => {
   let side = guest
   const { user, router } = openApp('/p/w1', {
     'GET /me': () => side,
     'GET /worksheets/w1': () => worksheet(),
+    'GET /assignments': () => [],
     'GET /worksheets': () => empty,
     'GET /examples': () => problems,
     'POST /auth/guest/switch': () => (side = side.role === 'student' ? guestTeacher : guest),
-    'GET /classes': () => [{ id: 'c1', name: 'Example class', join_code: 'ABC234', students: 1, mistakes: 3, top_misconception: null }],
+    'GET /classes': () => [{ id: 'c1', name: 'Example class', join_code: 'ABC234', students: 1, mistakes_this_week: 3, top_misconception: null }],
+    'GET /overview': () => ({ students: 2, done_this_week: 1, need_practice: 1, chapters: [], questions: [] }),
     'GET /classes/c1/dashboard': () => dashboard,
+    'GET /classes/c1/assignments': () => [],
   })
-  await user.click(await screen.findByRole('button', { name: /See the teacher/ }))
+  await user.click(await screen.findByRole('radio', { name: 'Teacher' }))
+  const classCard = await within(screen.getByRole('main')).findByRole('link', { name: /Example class/ })
+  expect(router.state.location.pathname).toBe('/')
+  await user.click(classCard)
   expect(await screen.findByRole('heading', { name: 'Example class' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/class/c1')
   expect(screen.getByText('Could also say why').parentElement).toHaveTextContent('2of 5')
   expect(within(screen.getByRole('row', { name: /Guest student/ })).getByText('1 of 3')).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: /Back to the student/ }))
+  await user.click(screen.getByRole('radio', { name: 'Student' }))
   expect(await screen.findByRole('region', { name: 'Ready examples' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/')
 })

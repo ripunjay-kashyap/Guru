@@ -35,6 +35,8 @@ Verdict = Literal["solved", "step_ok", "wrong", "unclear", "not_counted"]
 
 def can_reveal(worksheet: Worksheet) -> bool:
     """The one rule that protects the answer. Everything that returns a solution goes through here."""
+    if worksheet.assignment_id:
+        return False
     if worksheet.status in ("solved", "revealed"):
         return True
     return worksheet.status == "tutoring" and (
@@ -215,6 +217,8 @@ def _context(worksheet: Worksheet) -> str:
 
 
 def reveal(db: Session, worksheet: Worksheet) -> None:
+    if worksheet.assignment_id:
+        raise AppError(403, "assigned", "Your teacher set this problem, so its answer stays closed.")
     if not can_reveal(worksheet):
         raise AppError(
             403,

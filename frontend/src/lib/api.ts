@@ -4,11 +4,15 @@ import type {
   Language,
   Me,
   ReadyProblem,
+  NewAssignment,
   ReteachPlan,
   Role,
+  StudentAssignment,
   StudentHome,
   SubjectFilter,
+  TeacherAssignment,
   TeacherClass,
+  TeacherOverview,
   TimeRange,
   Worksheet,
 } from './types'
@@ -108,6 +112,9 @@ export const api = {
   reveal: (id: string) => request<Worksheet>('POST', `/worksheets/${id}/reveal`),
   practise: (id: string, language: Language) => request<Worksheet>('POST', `/worksheets/${id}/practice`, { language }),
 
+  assignments: () => request<StudentAssignment[]>('GET', '/assignments'),
+  openAssignment: (id: string) => request<Worksheet>('POST', `/assignments/${id}/open`),
+
   transcribe: (audio: Blob, language: Language) => {
     const form = new FormData()
     form.set('audio', audio, 'speech.wav')
@@ -115,6 +122,10 @@ export const api = {
     return request<{ text: string }>('POST', '/transcribe', form)
   },
 
+  overview: () => request<TeacherOverview>('GET', '/overview'),
+  classAssignments: (classId: string) => request<TeacherAssignment[]>('GET', `/classes/${classId}/assignments`),
+  setAssignment: (classId: string, body: NewAssignment) => request<TeacherAssignment>('POST', `/classes/${classId}/assignments`, body),
+  withdrawAssignment: (classId: string, id: string) => request<undefined>('DELETE', `/classes/${classId}/assignments/${id}`),
   classes: () => request<TeacherClass[]>('GET', '/classes'),
   createClass: (name: string) => request<TeacherClass>('POST', '/classes', { name }),
   renameClass: (id: string, name: string) => request<TeacherClass>('PATCH', `/classes/${id}`, { name }),

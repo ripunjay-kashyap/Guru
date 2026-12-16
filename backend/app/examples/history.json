@@ -1,0 +1,1458 @@
+[
+ {
+  "days_ago": 1,
+  "problem_text": "Solve 5x - 6 = 2x + 9",
+  "subject": "math",
+  "topic": "linear_equations",
+  "steps": [
+   {
+    "text": "5x - 2x = 9 - 6",
+    "unsure": false
+   },
+   {
+    "text": "3x = 3",
+    "unsure": false
+   },
+   {
+    "text": "x = 1",
+    "unsure": false
+   }
+  ],
+  "status": "tutoring",
+  "analysis": {
+   "outcome": "error",
+   "error_step": 1,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "x",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "5*x - 6 = 2*x + 9"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "5"
+      ]
+     }
+    ],
+    "units": []
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "5x - 2x = 9 - 6",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "5*x-2*x",
+       "rhs": "9-6",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "3x = 3",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "3*x",
+       "rhs": "3",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 3,
+     "written": "x = 1",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "1"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "5"
+       ],
+       "unit": "",
+       "numeric": [
+        "5"
+       ],
+       "windowed": false,
+       "forms": [
+        "5"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "fail",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "5 x - 2 x = 9 - 6",
+        "public": {},
+        "private": {
+         "left": "15",
+         "right": "3",
+         "ratio": "0.2"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "3 x = 3",
+        "public": {},
+        "private": {
+         "left": "15",
+         "right": "3",
+         "ratio": "0.2"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "fail",
+        "code": "wrong_answer",
+        "method": "numeric",
+        "read_as": "x = 1",
+        "public": {},
+        "private": {
+         "left": "5",
+         "right": "1",
+         "ratio": "0.2",
+         "true": [
+          "5"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": 1,
+    "answer_reached": false
+   },
+   "headline": {
+    "en": "Look at the sign of the 6 when it crossed over.",
+    "hi": "6 दूसरी ओर गया, तब उसका चिह्न देखिए।"
+   },
+   "why": {
+    "en": "The $-6$ crossed the equals sign and kept its old sign, so the two sides stopped being equal.",
+    "hi": "$-6$ बराबर के चिह्न के पार गया, पर उसका चिह्न वही रहा, इसलिए दोनों ओर बराबर नहीं रहे।"
+   },
+   "hints": [
+    {
+     "en": "What happens to the sign of a term when it crosses the equals sign?",
+     "hi": "जब कोई पद बराबर के चिह्न के पार जाता है, तो उसके चिह्न का क्या होता है?"
+    },
+    {
+     "en": "What do you have to do to both sides to remove the $-6$ on the left?",
+     "hi": "बाईं ओर से $-6$ हटाने के लिए दोनों ओर क्या करना होगा?"
+    },
+    {
+     "en": "If you move $-4$ across in $x - 4 = 2$, what does it become?",
+     "hi": "$x - 4 = 2$ में $-4$ को पार ले जाएँ, तो वह क्या बनता है?"
+    },
+    {
+     "en": "Write line 1 again with the new sign, then add the numbers on the right.",
+     "hi": "पंक्ति 1 को नए चिह्न के साथ फिर लिखिए, फिर दाईं ओर की संख्याएँ जोड़िए।"
+    }
+   ]
+  },
+  "turns": [],
+  "board": {
+   "kind": "twin",
+   "passed": false,
+   "content": {
+    "problem_text": {
+     "en": "Solve $3x - 7 = 14$.",
+     "hi": "$3x - 7 = 14$ को हल कीजिए।"
+    },
+    "lines": [
+     "$3x - 7 = 14$"
+    ],
+    "gap": {
+     "shown": "3x = 14 \\;\\square\\; 7",
+     "choices": [
+      {
+       "value": "\\times",
+       "says": {
+        "en": "Now the right side is 7 times as heavy. The scale tips.",
+        "hi": "अब दाईं ओर 7 गुना भारी हो गई। तराज़ू झुक गया।"
+       }
+      },
+      {
+       "value": "-",
+       "says": {
+        "en": "The left side gained 7, but the right side lost 7. The scale tips.",
+        "hi": "बाईं ओर 7 जुड़ा, पर दाईं ओर से 7 घट गया। तराज़ू झुक गया।"
+       }
+      },
+      {
+       "value": "+",
+       "says": {
+        "en": "Both sides gained 7, so the scale stays level.",
+        "hi": "दोनों ओर 7 जुड़ा, इसलिए तराज़ू बराबर रहा।"
+       }
+      }
+     ],
+     "right": 2
+    },
+    "picture": {
+     "kind": "scale",
+     "start": {
+      "left": [
+       {
+        "label": "3 x",
+        "lifts": false,
+        "unknown": true
+       },
+       {
+        "label": "7",
+        "lifts": true,
+        "unknown": false
+       }
+      ],
+      "right": [
+       {
+        "label": "14",
+        "lifts": false,
+        "unknown": false
+       }
+      ],
+      "tilt": 0.0
+     },
+     "after": [
+      {
+       "left": [
+        {
+         "label": "3 x",
+         "lifts": false,
+         "unknown": true
+        }
+       ],
+       "right": [
+        {
+         "label": "14 \\cdot 7",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": 1.0
+      },
+      {
+       "left": [
+        {
+         "label": "3 x",
+         "lifts": false,
+         "unknown": true
+        }
+       ],
+       "right": [
+        {
+         "label": "14",
+         "lifts": false,
+         "unknown": false
+        },
+        {
+         "label": "7",
+         "lifts": true,
+         "unknown": false
+        }
+       ],
+       "tilt": -1.0
+      },
+      {
+       "left": [
+        {
+         "label": "3 x",
+         "lifts": false,
+         "unknown": true
+        }
+       ],
+       "right": [
+        {
+         "label": "14",
+         "lifts": false,
+         "unknown": false
+        },
+        {
+         "label": "7",
+         "lifts": false,
+         "unknown": false
+        }
+       ],
+       "tilt": 0.0
+      }
+     ]
+    },
+    "help": {
+     "question": {
+      "ask": {
+       "en": "What can we do to both sides so that $3x$ is alone?",
+       "hi": "दोनों ओर क्या करें कि $3x$ अकेला रह जाए?"
+      },
+      "options": [
+       {
+        "en": "Multiply both sides by 7",
+        "hi": "दोनों ओर 7 से गुणा करें"
+       },
+       {
+        "en": "Add 7 to both sides",
+        "hi": "दोनों ओर 7 जोड़ें"
+       },
+       {
+        "en": "Take 7 away from both sides",
+        "hi": "दोनों ओर से 7 घटाएँ"
+       }
+      ],
+      "best": 1
+     },
+     "step": "$3x - 7 + 7 = 14 + 7$",
+     "step_why": {
+      "en": "Add 7 to each side and the scale stays level.",
+      "hi": "दोनों ओर 7 जोड़िए, तराज़ू बराबर रहेगा।"
+     },
+     "rule": {
+      "en": "That is why $-7$ on the left becomes $+7$ on the right.",
+      "hi": "इसीलिए बाईं ओर का $-7$ दाईं ओर जाकर $+7$ हो जाता है।"
+     }
+    },
+    "second": {
+     "problem_text": {
+      "en": "Solve $4x - 3 = 21$.",
+      "hi": "$4x - 3 = 21$ को हल कीजिए।"
+     },
+     "lines": [
+      "$4x - 3 = 21$"
+     ],
+     "gap": {
+      "shown": "4x = 21 \\;\\square\\; 3",
+      "choices": [
+       {
+        "value": "\\times",
+        "says": {
+         "en": "Now the right side is 3 times as heavy. The scale tips.",
+         "hi": "अब दाईं ओर 3 गुना भारी हो गई। तराज़ू झुक गया।"
+        }
+       },
+       {
+        "value": "+",
+        "says": {
+         "en": "Both sides gained 3, so the scale stays level.",
+         "hi": "दोनों ओर 3 जुड़ा, इसलिए तराज़ू बराबर रहा।"
+        }
+       },
+       {
+        "value": "-",
+        "says": {
+         "en": "The left side gained 3, but the right side lost 3. The scale tips.",
+         "hi": "बाईं ओर 3 जुड़ा, पर दाईं ओर से 3 घट गया। तराज़ू झुक गया।"
+        }
+       }
+      ],
+      "right": 1
+     }
+    },
+    "pending": []
+   },
+   "progress": {
+    "at": "gap",
+    "helps": 0,
+    "gap": [],
+    "question": [],
+    "second": []
+   }
+  },
+  "mistake": {
+   "slug": "sign_moving_terms",
+   "summary": {
+    "en": "Moved -6 across the equals sign without changing it to +6.",
+    "hi": "-6 को बराबर के पार ले जाकर +6 नहीं किया।"
+   }
+  }
+ },
+ {
+  "days_ago": 2,
+  "problem_text": "Solve 7x - 4 = 24",
+  "subject": "math",
+  "topic": "linear_equations",
+  "steps": [
+   {
+    "text": "7x = 28",
+    "unsure": false
+   },
+   {
+    "text": "x = 4",
+    "unsure": false
+   }
+  ],
+  "status": "solved",
+  "analysis": {
+   "outcome": "correct",
+   "error_step": null,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "x",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "7*x - 4 = 24"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "4"
+      ]
+     }
+    ],
+    "units": []
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "7x = 28",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "7*x",
+       "rhs": "28",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "x = 4",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "4"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "4"
+       ],
+       "unit": "",
+       "numeric": [
+        "4"
+       ],
+       "windowed": false,
+       "forms": [
+        "4"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "7 x = 28",
+        "public": {},
+        "private": {
+         "left": "28",
+         "right": "28"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "pass",
+        "code": "answer",
+        "method": "symbolic",
+        "read_as": "x = 4",
+        "public": {},
+        "private": {
+         "true": [
+          "4"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": null,
+    "answer_reached": true
+   },
+   "headline": {
+    "en": "Both lines are right.",
+    "hi": "दोनों पंक्तियाँ सही हैं।"
+   },
+   "why": {
+    "en": "You added 4 to both sides first, then divided by 7.",
+    "hi": "आपने पहले दोनों ओर 4 जोड़ा, फिर 7 से भाग दिया।"
+   },
+   "hints": [
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    }
+   ]
+  },
+  "turns": [],
+  "board": {
+   "kind": "redpen",
+   "passed": true,
+   "content": {
+    "lines": [
+     "7x = 28",
+     "x = 4"
+    ],
+    "breaks": [
+     {
+      "line": 1,
+      "text": "7x = 20",
+      "why": {
+       "en": "$-4$ becomes $+4$ on the other side, so the right side is $24 + 4$.",
+       "hi": "$-4$ दूसरी ओर जाकर $+4$ हो जाता है, इसलिए दाईं ओर $24 + 4$ है।"
+      }
+     }
+    ]
+   },
+   "progress": {
+    "at": "done",
+    "round": 0,
+    "ticked": [],
+    "tries": [
+     {
+      "text": {
+       "en": "They took 4 away, but you have to add it to both sides",
+       "hi": "4 घटा दिया, जबकि दोनों ओर 4 जोड़ना था"
+      },
+      "reply": {
+       "en": "Yes. Adding 4 to both sides is what removes the −4.",
+       "hi": "हाँ। दोनों ओर 4 जोड़ने से ही −4 हटता है।"
+      },
+      "understood": true
+     }
+    ]
+   }
+  },
+  "mistake": null
+ },
+ {
+  "days_ago": 3,
+  "problem_text": "A 2 kg block is pushed with 10 N on a smooth floor. Find its acceleration.",
+  "subject": "physics",
+  "topic": "laws_of_motion",
+  "steps": [
+   {
+    "text": "F = ma",
+    "unsure": false
+   },
+   {
+    "text": "10 = 2a",
+    "unsure": false
+   },
+   {
+    "text": "a = 5 m/s²",
+    "unsure": false
+   }
+  ],
+  "status": "solved",
+  "analysis": {
+   "outcome": "correct",
+   "error_step": null,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "F",
+      "meaning": "F",
+      "domain": "real",
+      "role": "quantity"
+     },
+     {
+      "name": "m",
+      "meaning": "m",
+      "domain": "positive",
+      "role": "quantity"
+     },
+     {
+      "name": "a",
+      "meaning": "a",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "F = 10*u_N",
+     "m = 2*u_kg",
+     "F = m*a"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "a"
+    ],
+    "expected": [
+     {
+      "symbol": "a",
+      "values": [
+       "5*u_m/u_s**2"
+      ]
+     }
+    ],
+    "units": []
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "F = ma",
+     "checks": [
+      {
+       "kind": "identity",
+       "lhs": "F",
+       "rhs": "m*a",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "10 = 2a",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "10",
+       "rhs": "2*a",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 3,
+     "written": "a = 5 m/s²",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "a",
+       "values": [
+        "5*u_m/u_s**2"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "a",
+       "name": "a",
+       "latex": [
+        "5"
+       ],
+       "unit": "\\text{m}/\\text{s}^{2}",
+       "numeric": [
+        "5"
+       ],
+       "windowed": false,
+       "forms": [
+        "5"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "identity",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "F = m a",
+        "public": {},
+        "private": {
+         "left": "10",
+         "right": "10"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "10 = 2 a",
+        "public": {},
+        "private": {
+         "left": "10",
+         "right": "10"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "pass",
+        "code": "answer",
+        "method": "symbolic",
+        "read_as": "a = \\frac{5\\,\\text{m}}{\\,\\text{s}^{2}}",
+        "public": {},
+        "private": {
+         "true": [
+          "5"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": null,
+    "answer_reached": true
+   },
+   "headline": {
+    "en": "The right law, used correctly.",
+    "hi": "सही नियम, सही ढंग से लगाया।"
+   },
+   "why": {
+    "en": "You put the force and the mass in the right places and solved for $a$.",
+    "hi": "आपने बल और द्रव्यमान सही जगह रखे और $a$ निकाला।"
+   },
+   "hints": [
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    }
+   ]
+  },
+  "turns": [],
+  "board": {
+   "kind": "redpen",
+   "passed": true,
+   "content": {
+    "lines": [
+     "F = ma",
+     "10 = 2a",
+     "a = 5 m/s²"
+    ],
+    "breaks": [
+     {
+      "line": 2,
+      "text": "2 = 10a",
+      "why": {
+       "en": "10 N is the force and 2 kg is the mass. This line swapped them.",
+       "hi": "10 N बल है और 2 kg द्रव्यमान। इस पंक्ति में दोनों बदल गए।"
+      }
+     }
+    ]
+   },
+   "progress": {
+    "at": "done",
+    "round": 0,
+    "ticked": [],
+    "tries": [
+     {
+      "text": {
+       "en": "The force and the mass are swapped",
+       "hi": "बल और द्रव्यमान आपस में बदल गए हैं"
+      },
+      "reply": {
+       "en": "Exactly. The force stands alone, and the mass multiplies a.",
+       "hi": "बिल्कुल। बल अकेला रहता है, और द्रव्यमान a से गुणा होता है।"
+      },
+      "understood": true
+     }
+    ]
+   }
+  },
+  "mistake": null
+ },
+ {
+  "days_ago": 4,
+  "problem_text": "Solve x² - 4x - 12 = 0",
+  "subject": "math",
+  "topic": "quadratics",
+  "steps": [
+   {
+    "text": "(x - 6)(x + 2) = 0",
+    "unsure": false
+   },
+   {
+    "text": "x = 6 or x = -2",
+    "unsure": false
+   }
+  ],
+  "status": "solved",
+  "analysis": {
+   "outcome": "correct",
+   "error_step": null,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "x",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "x**2 - 4*x - 12 = 0"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "6",
+       "-2"
+      ]
+     }
+    ],
+    "units": []
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "(x - 6)(x + 2) = 0",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "(x-6)*(x+2)",
+       "rhs": "0",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "x = 6 or x = -2",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "6",
+        "-2"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "6",
+        "-2"
+       ],
+       "unit": "",
+       "numeric": [
+        "6",
+        "-2"
+       ],
+       "windowed": false,
+       "forms": [
+        "-2",
+        "6"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "pass",
+        "code": "equal",
+        "method": "symbolic",
+        "read_as": "\\left(x - 6\\right) \\left(x + 2\\right) = 0",
+        "public": {},
+        "private": {
+         "left": "0",
+         "right": "0"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "pass",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "pass",
+        "code": "answer",
+        "method": "symbolic",
+        "read_as": "x = 6,\\ -2",
+        "public": {},
+        "private": {
+         "true": [
+          "6",
+          "-2"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": null,
+    "answer_reached": true
+   },
+   "headline": {
+    "en": "Factored correctly, with both solutions.",
+    "hi": "सही गुणनखंड, और दोनों हल।"
+   },
+   "why": {
+    "en": "You found two numbers that multiply to $-12$ and add to $-4$.",
+    "hi": "आपने वे दो संख्याएँ ढूँढीं जिनका गुणनफल $-12$ और योग $-4$ है।"
+   },
+   "hints": [
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    }
+   ]
+  },
+  "turns": [],
+  "board": {
+   "kind": "redpen",
+   "passed": true,
+   "content": {
+    "lines": [
+     "(x - 6)(x + 2) = 0",
+     "x = 6 or x = -2"
+    ],
+    "breaks": [
+     {
+      "line": 2,
+      "text": "x = 6 or x = 2",
+      "why": {
+       "en": "$x + 2 = 0$ gives $x = -2$, not $x = 2$.",
+       "hi": "$x + 2 = 0$ से $x = -2$ मिलता है, $x = 2$ नहीं।"
+      }
+     }
+    ]
+   },
+   "progress": {
+    "at": "done",
+    "round": 0,
+    "ticked": [],
+    "tries": [
+     {
+      "text": {
+       "en": "x + 2 is zero when x is minus 2",
+       "hi": "x + 2 शून्य तब होता है जब x = −2 हो"
+      },
+      "reply": {
+       "en": "Right. Each bracket has to be zero on its own.",
+       "hi": "सही। हर कोष्ठक को अलग-अलग शून्य होना चाहिए।"
+      },
+      "understood": true
+     }
+    ]
+   }
+  },
+  "mistake": null
+ },
+ {
+  "days_ago": 6,
+  "problem_text": "Solve 10 - (x - 3) = 4",
+  "subject": "math",
+  "topic": "linear_equations",
+  "steps": [
+   {
+    "text": "10 - x - 3 = 4",
+    "unsure": false
+   },
+   {
+    "text": "7 - x = 4",
+    "unsure": false
+   },
+   {
+    "text": "x = 3",
+    "unsure": false
+   }
+  ],
+  "status": "solved",
+  "analysis": {
+   "outcome": "error",
+   "error_step": 1,
+   "verified": true,
+   "problem_model": {
+    "symbols": [
+     {
+      "name": "x",
+      "meaning": "x",
+      "domain": "real",
+      "role": "quantity"
+     }
+    ],
+    "equations": [
+     "10 - (x - 3) = 4"
+    ],
+    "constraints": [],
+    "condition": "",
+    "asked": [
+     "x"
+    ],
+    "expected": [
+     {
+      "symbol": "x",
+      "values": [
+       "9"
+      ]
+     }
+    ],
+    "units": []
+   },
+   "lines": [
+    {
+     "index": 1,
+     "written": "10 - x - 3 = 4",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "10 - x - 3",
+       "rhs": "4",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 2,
+     "written": "7 - x = 4",
+     "checks": [
+      {
+       "kind": "equation",
+       "lhs": "7-x",
+       "rhs": "4",
+       "condition": "",
+       "symbol": "",
+       "values": [],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    },
+    {
+     "index": 3,
+     "written": "x = 3",
+     "checks": [
+      {
+       "kind": "answer",
+       "lhs": "",
+       "rhs": "",
+       "condition": "",
+       "symbol": "x",
+       "values": [
+        "3"
+       ],
+       "any_case": false,
+       "approx": false
+      }
+     ],
+     "opinion": "correct"
+    }
+   ],
+   "report": {
+    "reference": {
+     "status": "solved",
+     "reason": null,
+     "answers": [
+      {
+       "symbol": "x",
+       "name": "x",
+       "latex": [
+        "9"
+       ],
+       "unit": "",
+       "numeric": [
+        "9"
+       ],
+       "windowed": false,
+       "forms": [
+        "9"
+       ]
+      }
+     ],
+     "condition": null,
+     "expected_matches": true,
+     "other_sign": null
+    },
+    "steps": [
+     {
+      "index": 1,
+      "verdict": "fail",
+      "carried": false,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "10 - x - 3 = 4",
+        "public": {},
+        "private": {
+         "left": "-2",
+         "right": "4",
+         "ratio": "-2"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 2,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "equation",
+        "verdict": "fail",
+        "code": "breaks_solution",
+        "method": "numeric",
+        "read_as": "7 - x = 4",
+        "public": {},
+        "private": {
+         "left": "-2",
+         "right": "4",
+         "ratio": "-2"
+        }
+       }
+      ],
+      "other_sign": null
+     },
+     {
+      "index": 3,
+      "verdict": "fail",
+      "carried": true,
+      "checks": [
+       {
+        "kind": "answer",
+        "verdict": "fail",
+        "code": "wrong_answer",
+        "method": "numeric",
+        "read_as": "x = 3",
+        "public": {},
+        "private": {
+         "left": "9",
+         "right": "3",
+         "ratio": "0.3333",
+         "true": [
+          "9"
+         ]
+        }
+       }
+      ],
+      "other_sign": null
+     }
+    ],
+    "first_error": 1,
+    "answer_reached": false
+   },
+   "headline": {
+    "en": "Look at the minus sign in front of the bracket.",
+    "hi": "कोष्ठक के बाहर के ऋण चिह्न को देखिए।"
+   },
+   "why": {
+    "en": "The minus changed the sign of $x$ but not of the 3, so only half the bracket was taken away.",
+    "hi": "ऋण चिह्न से $x$ का चिह्न बदला, पर 3 का नहीं, इसलिए कोष्ठक का आधा हिस्सा ही घटा।"
+   },
+   "hints": [
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    },
+    {
+     "en": "Try it another way.",
+     "hi": "इसे दूसरे तरीके से कीजिए।"
+    }
+   ]
+  },
+  "turns": [
+   {
+    "kind": "attempt",
+    "text": {
+     "en": "10 - x + 3 = 4",
+     "hi": "10 - x + 3 = 4"
+    },
+    "meta": {}
+   },
+   {
+    "kind": "feedback",
+    "text": {
+     "en": "Yes, that line is true. What comes next?",
+     "hi": "हाँ, यह पंक्ति सही है। इसके बाद क्या आएगा?"
+    },
+    "meta": {
+     "verdict": "step_ok",
+     "verified": true,
+     "counted": true
+    }
+   },
+   {
+    "kind": "attempt",
+    "text": {
+     "en": "x = 9",
+     "hi": "x = 9"
+    },
+    "meta": {}
+   },
+   {
+    "kind": "feedback",
+    "text": {
+     "en": "That is the answer, and you got there yourself.",
+     "hi": "यही उत्तर है, और यहाँ तक आप खुद पहुँचे।"
+    },
+    "meta": {
+     "verdict": "solved",
+     "verified": true,
+     "counted": true
+    }
+   }
+  ],
+  "board": null,
+  "mistake": {
+   "slug": "sign_in_brackets",
+   "summary": {
+    "en": "Opened -(x - 3) as -x - 3.",
+    "hi": "-(x - 3) को -x - 3 लिख दिया।"
+   }
+  }
+ }
+]

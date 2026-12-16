@@ -17,10 +17,13 @@ def _connect(url: str) -> Engine:
         Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(url, connect_args={"check_same_thread": False})
 
+    mode = get_settings().sqlite_journal_mode.upper()
+    journal = mode if mode in {"WAL", "DELETE", "TRUNCATE", "MEMORY"} else "WAL"
+
     @event.listens_for(engine, "connect")
     def configure(connection: Any, _: Any) -> None:
         cursor = connection.cursor()
-        for pragma in ("journal_mode=WAL", "foreign_keys=ON", "busy_timeout=8000", "synchronous=NORMAL"):
+        for pragma in (f"journal_mode={journal}", "foreign_keys=ON", "busy_timeout=8000", "synchronous=NORMAL"):
             cursor.execute(f"PRAGMA {pragma}")
         cursor.close()
 

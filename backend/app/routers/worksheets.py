@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import examples
@@ -12,6 +12,7 @@ from app.images import normalise
 from app.models import Enrollment, Image, Misconception, Mistake, User, Worksheet
 from app.schemas import (
     AnswerOut,
+    AssignmentRef,
     BoardChoice,
     CheckRequest,
     Evidence,
@@ -25,6 +26,7 @@ from app.schemas import (
     SolutionOut,
     StepOut,
     StudentHome,
+    TopicScore,
     TurnOut,
     WorksheetOut,
     WorksheetSummary,
@@ -55,7 +57,7 @@ def describe_misconception(item: Misconception) -> MisconceptionOut:
 def describe(db: Session, worksheet: Worksheet) -> WorksheetOut:
     """The student's view. Anything that gives the answer away is added only when `can_reveal` allows it."""
     analysis = worksheet.analysis if worksheet.status in ("tutoring", "solved", "revealed") else None
-    finished = worksheet.status in ("solved", "revealed")
+    finished = worksheet.status in ("solved", "revealed") and not worksheet.assignment_id
     report = analysis["report"] if analysis else None
     mistake = db.scalar(select(Mistake).where(Mistake.worksheet_id == worksheet.id)) if analysis else None
     return WorksheetOut.model_validate(
@@ -68,6 +70,9 @@ def describe(db: Session, worksheet: Worksheet) -> WorksheetOut:
             "created_at": worksheet.created_at,
             "parent_id": worksheet.parent_id,
             "class_name": worksheet.classroom.name if worksheet.classroom else None,
+            "assignment": AssignmentRef.model_validate(worksheet.assignment, from_attributes=True)
+            if worksheet.assignment
+            else None,
             "example": worksheet.example is not None,
             "subject": worksheet.subject,
             "topic": topic_name(worksheet.topic),
@@ -184,8 +189,21 @@ def home(db: Db, student: Student, offset: int = 0) -> StudentHome:
         has_more=len(page) > PAGE,
         checked=count("tutoring", "solved", "revealed"),
         solved=count("solved"),
+        topics=_topics(db, student),
         patterns=patterns,
     )
+
+
+def _topics(db: Session, student: User) -> list[TopicScore]:
+    solved = func.sum(case((Worksheet.status == "solved", 1), else_=0))
+    rows = db.execute(
+        select(Worksheet.topic, func.count(), solved)
+        .where(Worksheet.student_id == student.id, Worksheet.status.in_(("tutoring", "solved", "revealed")))
+        .group_by(Worksheet.topic)
+        .order_by(func.count().desc(), Worksheet.topic)
+        .limit(5)
+    )
+    return [TopicScore(topic=topic_name(topic) or {}, checked=n, solved=right) for topic, n, right in rows if topic]
 
 
 # ---- ready problems ------------------------------------------------------------------------------------------------
@@ -283,7 +301,8 @@ def check(worksheet_id: str, body: CheckRequest, db: Db, student: Student) -> Wo
     if worksheet.status not in ("review", "tutoring", "failed"):
         raise AppError(409, "not_open", "This problem cannot be changed any more.")
     ai_limit.check(student.id)
-    worksheet.problem_text = body.problem_text
+    if not worksheet.assignment_id:  # what the teacher set stays as it is
+        worksheet.problem_text = body.problem_text
     worksheet.steps = [{"text": line, "unsure": False} for line in body.steps]
     worksheet.example = None  # from here on it is checked live, like any other
     worksheet.solution = None

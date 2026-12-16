@@ -4,6 +4,7 @@ import { useId, useRef, useState, type ReactNode, type SyntheticEvent } from 're
 import { api } from '../lib/api'
 import { useLanguage } from '../lib/language'
 import type { RedPenBoard, Worksheet } from '../lib/types'
+import { Board } from './Board'
 import { Circled, finishWriting, startTimes, Written } from './Handwriting'
 import { MathText } from './MathText'
 import { PenMark } from './Sheet'
@@ -26,57 +27,59 @@ export function RedPenSheet({ worksheet, board, onChange }: Props) {
   const open = board.at === 'find'
   return (
     <div>
-      <ol
-        ref={sheet}
-        aria-label={t.redPenSheet}
-        // The first press anywhere finishes the writing, so a quick reader is never kept waiting.
-        onPointerDown={() => finishWriting(sheet.current)}
-        className="ruled chalk overflow-hidden rounded-xl bg-sheet shadow-lift"
-      >
-        {board.lines.map((text, i) => {
-          const number = i + 1
-          const found = board.found === number
-          const ticked = board.ticked.includes(number)
-          return (
-            <li key={`${number}${text}`} className="relative grid min-h-16 grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center border-b border-rule last:border-b-0">
-              {/* Laid over the line, so that the writing stays put when the line can no longer be pressed. */}
-              {open && !ticked && (
-                <button
-                  type="button"
-                  aria-labelledby={`${id}${number}`}
-                  disabled={pickLine.isPending}
-                  onClick={() => pickLine.mutate(number)}
-                  className="absolute inset-0 transition-colors duration-150 hover:bg-red/8 focus-visible:-outline-offset-2 active:bg-red/15"
-                />
-              )}
-              <span aria-hidden className="text-center font-sans text-[0.9375rem] text-ink-3 tabular-nums">
-                {number}
-              </span>
-              <span id={`${id}${number}`} className="math-scroll px-4 py-3.5 text-xl">
-                <span className="sr-only">{t.lineN(number)}: </span>
-                <span className="inline-block px-3.5 py-0.5">
-                  <Circled on={found}>
-                    <Written delay={times[i]}>{text}</Written>
-                  </Circled>
+      <Board pen={open ? 'red' : board.at === 'done' ? 'green' : 'red'}>
+        <ol
+          ref={sheet}
+          aria-label={t.redPenSheet}
+          // The first press anywhere finishes the writing, so a quick reader is never kept waiting.
+          onPointerDown={() => finishWriting(sheet.current)}
+          className="chalk"
+        >
+          {board.lines.map((text, i) => {
+            const number = i + 1
+            const found = board.found === number
+            const ticked = board.ticked.includes(number)
+            return (
+              <li key={`${number}${text}`} className="relative grid min-h-16 grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center border-b border-rule last:border-b-0">
+                {/* Laid over the line, so that the writing stays put when the line can no longer be pressed. */}
+                {open && !ticked && (
+                  <button
+                    type="button"
+                    aria-labelledby={`${id}${number}`}
+                    disabled={pickLine.isPending}
+                    onClick={() => pickLine.mutate(number)}
+                    className="cursor-red-pen absolute inset-0 transition-colors duration-150 hover:bg-red/8 focus-visible:-outline-offset-2 active:bg-red/15"
+                  />
+                )}
+                <span aria-hidden className="text-center font-sans text-[0.9375rem] text-ink-3 tabular-nums">
+                  {number}
                 </span>
-                {found && board.original && (
-                  <span className="mt-2 block px-3.5 font-bold text-red">
-                    <Written delay={350}>{board.original}</Written>
+                <span id={`${id}${number}`} className="math-scroll px-4 py-3.5 text-xl text-blue">
+                  <span className="sr-only">{t.lineN(number)}: </span>
+                  <span className="inline-block px-3.5 py-0.5">
+                    <Circled on={found}>
+                      <Written delay={times[i]}>{text}</Written>
+                    </Circled>
                   </span>
-                )}
-              </span>
-              <span className="px-4">
-                {ticked && (
-                  <>
-                    <PenMark mark="right" />
-                    <span className="sr-only">{t.stillTrue}</span>
-                  </>
-                )}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
+                  {found && board.original && (
+                    <span className="mt-2 block px-3.5 font-bold text-red">
+                      <Written delay={350}>{board.original}</Written>
+                    </span>
+                  )}
+                </span>
+                <span className="px-4">
+                  {ticked && (
+                    <>
+                      <PenMark mark="right" />
+                      <span className="sr-only">{t.stillTrue}</span>
+                    </>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      </Board>
       <ErrorNote error={pickLine.error} className="mt-3" />
     </div>
   )
@@ -176,7 +179,7 @@ export function RedPenPanel({ worksheet, board, started, onStart, onSkip, onChan
 
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-live="polite" className="mt-6 rounded-xl border border-line bg-sheet p-5 shadow-lift">
+    <section aria-live="polite" className="mt-6 card p-5">
       <h2 className="text-xl">{title}</h2>
       {children}
     </section>
@@ -214,7 +217,7 @@ function Reason({ worksheet, left, onChange }: { worksheet: Worksheet; left: num
         }}
         maxLength={1000}
         rows={2}
-        className="field-sizing-content block max-h-48 min-h-20 w-full resize-none rounded-lg border border-line bg-sheet px-3.5 py-2.5 text-lg outline-none placeholder:text-ink-3 focus:border-pen"
+        className="field-sizing-content block max-h-48 min-h-20 w-full resize-none rounded-2xl border border-line bg-sheet px-3.5 py-2.5 text-lg outline-none placeholder:text-ink-3 focus:border-pen"
       />
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <SpeakButton

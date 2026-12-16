@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useLanguage } from '../lib/language'
 import type { Evidence, Mark } from '../lib/types'
+import { Board, type PenColor } from './Board'
 import { Latex, MathText } from './MathText'
 
 const TICK = 'M3 13.5c2 1.200 3.400 2.900 4.600 5.500C9.800 12.500 13.800 8 21 4'
@@ -38,14 +39,22 @@ interface SheetProps {
   label: string
 }
 
-/** The student's working, marked the way a teacher marks a notebook. */
+/** The student's working, marked on the whiteboard. */
 export function Sheet({ lines, note, animate, label }: SheetProps) {
+  const marked = lines.filter((line) => line.mark !== null)
+  const pen: PenColor = marked.some((line) => line.mark === 'wrong')
+    ? 'red'
+    : marked.length > 0 && marked.every((line) => line.mark === 'right')
+      ? 'green'
+      : 'blue'
   return (
-    <ol aria-label={label} className="ruled overflow-hidden rounded-xl bg-sheet shadow-lift">
-      {lines.map((line, i) => (
-        <Line key={i} number={i + 1} line={line} delay={animate ? i * 140 : 0} note={line.mark === 'wrong' ? note : undefined} />
-      ))}
-    </ol>
+    <Board pen={pen}>
+      <ol aria-label={label}>
+        {lines.map((line, i) => (
+          <Line key={i} number={i + 1} line={line} delay={animate ? i * 140 : 0} note={line.mark === 'wrong' ? note : undefined} />
+        ))}
+      </ol>
+    </Board>
   )
 }
 
@@ -67,7 +76,7 @@ function Line({ number, line, delay, note }: { number: number; line: SheetLine; 
         <span aria-hidden className="text-center text-[0.9375rem] text-ink-3 tabular-nums">
           {number}
         </span>
-        <div className="math-scroll py-3 pr-2 pl-4 font-hand text-lg">
+        <div className="math-scroll py-3 pr-2 pl-4 font-hand text-xl text-blue">
           <span className="sr-only">{t.lineN(number)}: </span>
           <MathText>{line.text}</MathText>
         </div>

@@ -1,5 +1,5 @@
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -90,6 +90,21 @@ class Enrollment(Base):
     classroom: Mapped[Classroom] = relationship()
 
 
+class Assignment(Base):
+    """One problem that a teacher has set for a class. Its answer is never shown to the students."""
+
+    __tablename__ = "assignments"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    class_id: Mapped[str] = mapped_column(ForeignKey("classrooms.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    problem_text: Mapped[str] = mapped_column(Text)
+    due_on: Mapped[date | None]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+    classroom: Mapped[Classroom] = relationship()
+
+
 class Image(Base):
     __tablename__ = "images"
 
@@ -109,6 +124,7 @@ class Worksheet(Base):
     class_id: Mapped[str | None] = mapped_column(ForeignKey("classrooms.id", ondelete="SET NULL"), index=True)
     parent_id: Mapped[str | None] = mapped_column(ForeignKey("worksheets.id", ondelete="SET NULL"))
     """The worksheet this one is a follow-up practice problem for."""
+    assignment_id: Mapped[str | None] = mapped_column(ForeignKey("assignments.id"))
 
     status: Mapped[str] = mapped_column(String(12))
     """reading -> review -> checking -> tutoring -> solved | revealed. `failed` can be retried."""
@@ -136,10 +152,14 @@ class Worksheet(Base):
 
     student: Mapped[User] = relationship()
     classroom: Mapped[Classroom | None] = relationship()
+    assignment: Mapped[Assignment | None] = relationship()
     turns: Mapped[list["Turn"]] = relationship(order_by="Turn.position", cascade="all, delete-orphan")
     board: Mapped["Board | None"] = relationship(cascade="all, delete-orphan")
 
-    __table_args__ = (Index("ix_worksheets_student_created", "student_id", "created_at"),)
+    __table_args__ = (
+        Index("ix_worksheets_student_created", "student_id", "created_at"),
+        Index("ix_worksheets_assignment_student", "assignment_id", "student_id", unique=True),
+    )
 
 
 class Turn(Base):

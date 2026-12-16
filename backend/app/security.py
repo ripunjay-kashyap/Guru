@@ -68,7 +68,7 @@ def end_session(db: Session, request: Request, response: Response) -> None:
         if session:
             db.delete(session)
             db.commit()
-    response.delete_cookie(COOKIE, path="/")
+    response.delete_cookie(COOKIE, path="/", secure=get_settings().cookie_secure, httponly=True, samesite="lax")
 
 
 def optional_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> User | None:

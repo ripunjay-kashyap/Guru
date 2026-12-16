@@ -132,6 +132,8 @@ export interface Worksheet {
   created_at: string
   parent_id: string | null
   class_name: string | null
+  /** Set by a teacher, so the answer stays closed for good. */
+  assignment: { id: string; title: string; due_on: string | null } | null
   example: boolean
   subject: 'math' | 'physics' | null
   topic: Bilingual | null
@@ -181,11 +183,61 @@ export interface StudentHome {
   has_more: boolean
   checked: number
   solved: number
+  topics: { topic: Bilingual; checked: number; solved: number }[]
   patterns: { misconception: Misconception; count: number; solved: number }[]
 }
 
 export type TimeRange = '7' | '30' | '90' | 'all'
 export type SubjectFilter = 'all' | 'math' | 'physics'
+
+export type AssignmentState = 'todo' | 'started' | 'explain' | 'done'
+
+export interface StudentAssignment {
+  id: string
+  class_id: string
+  title: string
+  problem_text: string
+  /** A calendar day, without a time. */
+  due_on: string | null
+  created_at: string
+  state: AssignmentState
+  worksheet_id: string | null
+  done_at: string | null
+}
+
+export interface AssignmentResult {
+  student_id: string
+  name: string
+  state: AssignmentState
+  outcome: Outcome | null
+  tries: number
+  hints: number
+  understood: boolean
+  misconception: Bilingual | null
+}
+
+export interface TeacherAssignment {
+  id: string
+  title: string
+  problem_text: string
+  due_on: string | null
+  created_at: string
+  results: AssignmentResult[]
+}
+
+export interface NewAssignment {
+  title: string
+  problem_text: string
+  due_on: string | null
+}
+
+export interface TeacherOverview {
+  students: number
+  done_this_week: number
+  need_practice: number
+  chapters: { topic: Bilingual; subject: 'math' | 'physics'; checked: number; right: number; students: number }[]
+  questions: { id: string; student: string; class_id: string; class_name: string; assignment: string; text: string; created_at: string }[]
+}
 
 export interface TeacherClass {
   id: string

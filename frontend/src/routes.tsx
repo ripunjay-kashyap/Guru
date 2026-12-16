@@ -3,7 +3,7 @@ import { Navigate, useLocation, type RouteObject } from 'react-router'
 import { Shell } from './components/Shell'
 import { LoadFailure, Loading, Skeleton } from './components/ui'
 import { useMe } from './lib/session'
-import type { Role } from './lib/types'
+import type { Me, Role } from './lib/types'
 import { SignIn, SignUp } from './pages/Account'
 import { Join } from './pages/Join'
 import { Landing } from './pages/Landing'
@@ -13,6 +13,7 @@ import { Crash, NotFound } from './pages/Problems'
 const StudentHomePage = lazy(() => import('./pages/StudentHome').then((page) => ({ default: page.StudentHomePage })))
 const NewProblem = lazy(() => import('./pages/NewProblem').then((page) => ({ default: page.NewProblem })))
 const WorksheetPage = lazy(() => import('./pages/Worksheet').then((page) => ({ default: page.WorksheetPage })))
+const StudentClass = lazy(() => import('./pages/StudentClass').then((page) => ({ default: page.StudentClass })))
 const TeacherHome = lazy(() => import('./pages/TeacherHome').then((page) => ({ default: page.TeacherHome })))
 const ClassPage = lazy(() => import('./pages/ClassPage').then((page) => ({ default: page.ClassPage })))
 
@@ -21,17 +22,18 @@ function Start() {
   if (error) return <LoadFailure error={error} retry={() => void refetch()} />
   if (me === undefined) return <PageSkeleton />
   if (me === null) return <Landing />
-  return <Suspense fallback={<PageSkeleton />}>{me.role === 'teacher' ? <TeacherHome /> : <StudentHomePage me={me} />}</Suspense>
+  return <Suspense fallback={<PageSkeleton />}>{me.role === 'teacher' ? <TeacherHome me={me} /> : <StudentHomePage me={me} />}</Suspense>
 }
 
-function Only({ role, children }: { role: Role; children: ReactNode }) {
+/** For signed-in people, and for one side of the app when `role` is given. */
+function Only({ role, children }: { role?: Role; children: ReactNode | ((me: Me) => ReactNode) }) {
   const { data: me, error, refetch } = useMe()
   const location = useLocation()
   if (error) return <LoadFailure error={error} retry={() => void refetch()} />
   if (me === undefined) return <PageSkeleton />
   if (me === null) return <Navigate to={`/signin?next=${encodeURIComponent(location.pathname)}`} replace />
-  if (me.role !== role) return <Navigate to="/" replace />
-  return <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+  if (role && me.role !== role) return <Navigate to="/" replace />
+  return <Suspense fallback={<PageSkeleton />}>{typeof children === 'function' ? children(me) : children}</Suspense>
 }
 
 function PageSkeleton() {
@@ -55,7 +57,7 @@ export const routes: RouteObject[] = [
       { path: 'join/:code', element: <Join /> },
       { path: 'new', element: <Only role="student"><NewProblem /></Only> },
       { path: 'p/:id', element: <Only role="student"><WorksheetPage /></Only> },
-      { path: 'class/:id', element: <Only role="teacher"><ClassPage /></Only> },
+      { path: 'class/:id', element: <Only>{(me) => (me.role === 'teacher' ? <ClassPage /> : <StudentClass me={me} />)}</Only> },
       { path: '*', element: <NotFound /> },
     ],
   },

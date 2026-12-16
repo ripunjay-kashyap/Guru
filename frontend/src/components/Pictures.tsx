@@ -60,7 +60,7 @@ function Weight({ term }: { term: ScaleTerm }) {
   }
   return (
     <span
-      className={`animate-rise grid h-10 min-w-10 place-items-center px-2 ${term.unknown ? 'rounded-t-2xl rounded-b-md bg-marker text-marker-ink' : 'rounded-md border-2 border-pen bg-pen-wash text-ink'}`}
+      className={`animate-rise grid h-10 min-w-10 place-items-center px-2 ${term.unknown ? 'rounded-t-2xl rounded-b-md bg-marker text-marker-ink' : 'rounded-xl border border-line bg-sheet text-ink shadow-xs'}`}
     >
       {label}
     </span>
@@ -77,7 +77,7 @@ function Road({ goal, reach }: { goal: number; reach: number | null }) {
   const label = reach === null ? t.roadStart : arrived ? t.roadArrived(reach) : reach > goal ? t.roadPast(reach) : t.roadShort(reach)
   return (
     <div role="img" aria-label={label} className="@container mx-auto w-full max-w-md">
-      <div className="relative h-28 overflow-hidden rounded-lg bg-sunk">
+      <div className="relative h-28 overflow-hidden rounded-2xl border border-line bg-sheet/80">
         <div className="absolute inset-x-0 bottom-0 h-9 bg-line" />
         <div className="absolute inset-x-0 bottom-4 border-t-2 border-dashed border-sheet" />
         <div className="absolute bottom-8" style={{ left: `calc(4cqw + ${GOAL_AT * 0.9}cqw + 1.6rem)` }}>

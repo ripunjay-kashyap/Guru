@@ -85,7 +85,7 @@ export function NewProblem() {
   return (
     <form onSubmit={send}>
       <h1 className="text-3xl sm:text-4xl">{t.newTitle}</h1>
-      <div className="mt-7 grid gap-6 lg:grid-cols-2">
+      <div className="mt-7 grid gap-6 @3xl/main:grid-cols-2">
         <Half title={t.theProblem} mode={problemMode} onMode={setProblemMode}>
           {problemMode === 'photo' ? (
             <PhotoInput label={`${t.theProblem}: ${t.addPhoto}`} alt={t.problemPhotoAlt} value={problemImage} onChange={setProblemImage} />
@@ -128,7 +128,7 @@ export function NewProblem() {
 function Half({ title, mode, onMode, children }: { title: string; mode: Mode; onMode: (mode: Mode) => void; children: ReactNode }) {
   const { t } = useLanguage()
   return (
-    <section aria-label={title} className="rounded-xl bg-sheet p-5 shadow-lift">
+    <section aria-label={title} className="card p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-xl">{title}</h2>
         <Segmented

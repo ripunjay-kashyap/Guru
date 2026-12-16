@@ -51,6 +51,7 @@ export function worksheet(changes: Partial<Worksheet> = {}): Worksheet {
     created_at: '2026-12-16T05:00:00Z',
     parent_id: null,
     class_name: null,
+    assignment: null,
     example: false,
     subject: 'math',
     topic: { en: 'Linear equations', hi: 'रैखिक समीकरण' },

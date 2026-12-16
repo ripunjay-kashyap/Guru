@@ -173,6 +173,13 @@ def _tidy(translation: Translation, steps: list[str], problem_text: str) -> Tran
     if problem.condition and not re.search(r"[<>]", problem.condition):
         # An equation filed under `condition`, which is only for inequalities.
         problem.equations, problem.condition = [*problem.equations, problem.condition], ""
+    if not problem.asked and not problem.condition and problem.equations:
+        if problem.expected:
+            problem.asked = [e.symbol for e in problem.expected]
+        else:
+            quantities = [s.name for s in problem.symbols if s.role == "quantity"]
+            if len(quantities) == 1:
+                problem.asked = quantities
     if translation.topic not in TOPICS:
         translation.topic = "other"
     return translation

@@ -1,6 +1,6 @@
 """Request and response bodies of the HTTP API."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -156,6 +156,12 @@ class MisconceptionOut(BaseModel):
     description: Text
 
 
+class AssignmentRef(BaseModel):
+    id: str
+    title: str
+    due_on: date | None
+
+
 class WorksheetOut(BaseModel):
     id: str
     status: Literal["reading", "review", "checking", "tutoring", "solved", "revealed", "failed"]
@@ -165,6 +171,8 @@ class WorksheetOut(BaseModel):
     created_at: datetime
     parent_id: str | None
     class_name: str | None
+    assignment: AssignmentRef | None
+    """Set by a teacher. The answer stays closed for good, even once the student has found it."""
     example: bool
     subject: str | None
     topic: Text | None
@@ -218,12 +226,92 @@ class Pattern(BaseModel):
     solved: int
 
 
+class TopicScore(BaseModel):
+    topic: Text
+    checked: int
+    solved: int
+
+
 class StudentHome(BaseModel):
     worksheets: list[WorksheetSummary]
     has_more: bool
     checked: int
     solved: int
+    topics: list[TopicScore]
     patterns: list[Pattern]
+
+
+# ---- assignments ---------------------------------------------------------------------------------------------------
+
+
+class NewAssignment(BaseModel):
+    title: Name
+    problem_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=4000)]
+    due_on: date | None = None
+
+
+AssignmentState = Literal["todo", "started", "explain", "done"]
+"""`explain`: the answer is right, and the student still has to find the line that the red pen broke."""
+
+
+class StudentAssignment(BaseModel):
+    id: str
+    class_id: str
+    title: str
+    problem_text: str
+    due_on: date | None
+    created_at: datetime
+    state: AssignmentState
+    worksheet_id: str | None
+    done_at: datetime | None
+
+
+class AssignmentResult(BaseModel):
+    student_id: str
+    name: str
+    state: AssignmentState
+    outcome: Literal["error", "correct", "unfinished"] | None
+    tries: int
+    hints: int
+    understood: bool
+    """Their working was right, and they could also say why the broken line was wrong."""
+    misconception: Text | None
+
+
+class TeacherAssignment(BaseModel):
+    id: str
+    title: str
+    problem_text: str
+    due_on: date | None
+    created_at: datetime
+    results: list[AssignmentResult]
+
+
+class ChapterPractice(BaseModel):
+    topic: Text
+    subject: str
+    checked: int
+    right: int
+    students: int
+    """Students with a mistake in this chapter that they have not put right yet."""
+
+
+class StudentQuestion(BaseModel):
+    id: str
+    student: str
+    class_id: str
+    class_name: str
+    assignment: str
+    text: str
+    created_at: datetime
+
+
+class TeacherOverview(BaseModel):
+    students: int
+    done_this_week: int
+    need_practice: int
+    chapters: list[ChapterPractice]
+    questions: list[StudentQuestion]
 
 
 # ---- teacher dashboard ---------------------------------------------------------------------------------------------

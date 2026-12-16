@@ -2,7 +2,9 @@ import { ChevronDown, CircleAlert, LoaderCircle, X } from 'lucide-react'
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -20,8 +22,8 @@ const VARIANTS: Record<Variant, string> = {
 }
 
 export function buttonClass(variant: Variant = 'primary', small = false) {
-  const size = small ? 'h-9 px-3 text-[0.9375rem] gap-1.5' : 'h-11 px-5 gap-2'
-  return `pressable inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap disabled:opacity-50 ${size} ${VARIANTS[variant]}`
+  const size = small ? 'h-9 px-4 text-[0.9375rem] gap-1.5' : 'h-11 px-5 gap-2'
+  return `pressable inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap disabled:opacity-50 ${size} ${VARIANTS[variant]}`
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -50,7 +52,7 @@ export function Spinner({ className = 'size-4' }: { className?: string }) {
 }
 
 const CONTROL =
-  'w-full rounded-lg border border-line bg-sheet px-3.5 text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 aria-invalid:border-red'
+  'w-full rounded-2xl border border-line bg-sheet px-3.5 text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 aria-invalid:border-red'
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
@@ -122,28 +124,79 @@ interface SegmentedProps<T extends string> {
   className?: string
 }
 
-/** A radio group that looks like a switch. Arrow keys work because the inputs are real radios. */
+/** A radio group that looks like a switch, with a smooth sliding indicator pill. */
 export function Segmented<T extends string>({ label, value, onChange, options, small, className = '' }: SegmentedProps<T>) {
   const name = useId()
+  const groupRef = useRef<HTMLFieldSetElement>(null)
+  const sliderRef = useRef<HTMLSpanElement>(null)
+  const positionedRef = useRef(false)
+
+  useLayoutEffect(() => {
+    const syncSlider = (animate: boolean) => {
+      const group = groupRef.current
+      const slider = sliderRef.current
+      if (!group || !slider) return
+      const activeIdx = options.findIndex((o) => o.value === value)
+      const labels = group.querySelectorAll<HTMLLabelElement>('label')
+      const activeLabel = activeIdx >= 0 ? labels[activeIdx] : undefined
+      if (!activeLabel || activeLabel.offsetWidth === 0) {
+        group.dataset.slider = 'off'
+        slider.style.opacity = '0'
+        return
+      }
+      if (!animate || !positionedRef.current) {
+        slider.style.transition = 'none'
+      }
+      slider.style.width = `${activeLabel.offsetWidth}px`
+      slider.style.transform = `translate3d(${activeLabel.offsetLeft}px, 0, 0)`
+      slider.style.opacity = '1'
+      group.dataset.slider = 'on'
+      if (!animate || !positionedRef.current) {
+        slider.getBoundingClientRect()
+        slider.style.transition = ''
+        positionedRef.current = true
+      }
+    }
+
+    syncSlider(positionedRef.current)
+
+    const onResize = () => syncSlider(false)
+    window.addEventListener('resize', onResize)
+    let ro: ResizeObserver | undefined
+    if (typeof ResizeObserver !== 'undefined' && groupRef.current) {
+      ro = new ResizeObserver(() => syncSlider(false))
+      ro.observe(groupRef.current)
+    }
+    return () => {
+      window.removeEventListener('resize', onResize)
+      ro?.disconnect()
+    }
+  }, [value, options])
+
   return (
-    <fieldset className={`inline-flex rounded-lg bg-sunk p-0.5 ring-1 ring-line ring-inset ${className}`}>
+    <fieldset ref={groupRef} data-slider="off" className={`mode-tabs-wrap inline-flex rounded-full bg-sunk p-0.5 ring-1 ring-line ring-inset ${className}`}>
       <legend className="sr-only">{label}</legend>
-      {options.map((option) => (
-        <label
-          key={option.value}
-          lang={option.lang}
-          className={`pressable relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 font-medium whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-pen ${small ? 'h-8 text-[0.9375rem]' : 'h-10'} ${option.value === value ? 'bg-sheet text-ink shadow-[0_0_0_1px_var(--line)]' : 'text-ink-2 hover:text-ink'}`}
-        >
-          <input
-            type="radio"
-            name={name}
-            className="absolute inset-0 cursor-pointer opacity-0"
-            checked={option.value === value}
-            onChange={() => onChange(option.value)}
-          />
-          {option.label}
-        </label>
-      ))}
+      <span ref={sliderRef} aria-hidden="true" className="mode-slider" style={{ opacity: 0 }} />
+      {options.map((option) => {
+        const active = option.value === value
+        return (
+          <label
+            key={option.value}
+            lang={option.lang}
+            data-active={active ? 'true' : 'false'}
+            className={`pressable relative z-[1] flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 font-medium whitespace-nowrap transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-pen ${small ? 'h-8 text-[0.9375rem]' : 'h-10'} ${active ? 'text-on-pen [[data-slider=off]_&]:bg-pen' : 'text-ink-2 hover:text-ink'}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              className="absolute inset-0 cursor-pointer opacity-0"
+              checked={active}
+              onChange={() => onChange(option.value)}
+            />
+            {option.label}
+          </label>
+        )
+      })}
     </fieldset>
   )
 }
@@ -152,7 +205,7 @@ export function ErrorNote({ error, children, className = '' }: { error?: unknown
   const { errorText } = useLanguage()
   if (!error && !children) return null
   return (
-    <div role="alert" className={`flex items-start gap-2.5 rounded-lg bg-red-wash px-3.5 py-2.5 text-red ${className}`}>
+    <div role="alert" className={`flex items-start gap-2.5 rounded-2xl bg-red-wash px-4 py-2.5 text-red ${className}`}>
       <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0">{children ?? errorText(error)}</div>
     </div>
@@ -195,8 +248,8 @@ export function Dialog({ open, onClose, title, children, side }: DialogProps) {
   }, [open])
 
   const shape = side
-    ? 'mr-0 ml-auto h-dvh max-h-none w-full max-w-2xl sm:rounded-l-2xl starting:open:translate-x-8'
-    : 'm-auto w-[calc(100%-2rem)] max-w-md rounded-2xl starting:open:scale-[0.97]'
+    ? 'mr-0 ml-auto h-dvh max-h-none w-full max-w-2xl sm:rounded-l-[1.625rem] starting:open:translate-x-8'
+    : 'm-auto w-[calc(100%-2rem)] max-w-md rounded-[1.625rem] starting:open:scale-[0.97]'
   return (
     <dialog
       ref={ref}
@@ -213,7 +266,7 @@ export function Dialog({ open, onClose, title, children, side }: DialogProps) {
             <h2 id={titleId} className="text-xl">
               {title}
             </h2>
-            <button type="button" onClick={onClose} aria-label={t.close} className="pressable -mr-2 rounded-lg p-2 text-ink-2 hover:bg-sunk">
+            <button type="button" onClick={onClose} aria-label={t.close} className="pressable -mr-2 rounded-full p-2 text-ink-2 hover:bg-sunk">
               <X aria-hidden className="size-5" />
             </button>
           </header>
@@ -265,5 +318,94 @@ export function Loading({ children }: { children: ReactNode }) {
       <span className="sr-only">{t.loading}</span>
       {children}
     </div>
+  )
+}
+
+export interface PerformanceBar {
+  id: string
+  label: string
+  trackHeight: number
+  fillPercent: number
+  tooltipPrimary: string
+  tooltipSecondary: string
+  summary: string
+  tone?: 'accent' | 'red'
+}
+
+/** Vertical column chart with Apple-blue columns and red highlights for weaker topics. */
+export function PerformanceBarChart({ bars, emptyText }: { bars: PerformanceBar[]; emptyText: string }) {
+  const [active, setActive] = useState<number | null>(null)
+
+  if (bars.length === 0) {
+    return (
+      <div className="relative mt-2 flex flex-1 flex-col items-center justify-end py-4">
+        <div aria-hidden className="grid h-36 w-full grid-cols-5 items-end gap-3 px-2 opacity-40">
+          {[50, 72, 92, 62, 40].map((h, idx) => (
+            <div key={idx} className="flex h-full items-end">
+              <div className="w-full rounded-xl bg-sunk" style={{ height: `${h}%` }} />
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-[0.9375rem] text-ink-3">{emptyText}</p>
+      </div>
+    )
+  }
+
+  const minFill = Math.min(...bars.map((b) => b.fillPercent))
+
+  return (
+    <ul className="mt-4 grid h-52 flex-1 grid-cols-[repeat(auto-fit,minmax(0,1fr))] items-end gap-3">
+      {bars.map((bar, idx) => {
+        const isActive = active === idx
+        const isRed =
+          bar.tone === 'red' ||
+          (bar.tone !== 'accent' &&
+            (bar.fillPercent < 60 || (bars.length > 1 && bar.fillPercent === minFill && minFill < 100)))
+        const trackClass = isActive
+          ? isRed
+            ? 'bg-red-wash ring-1 ring-red/35'
+            : 'bg-apple-blue-wash ring-1 ring-apple-blue/35'
+          : 'bg-sunk'
+        const fillClass = isRed
+          ? isActive
+            ? 'bg-red'
+            : 'bg-red/88'
+          : isActive
+            ? 'bg-apple-blue'
+            : 'bg-apple-blue/88'
+
+        return (
+          <li
+            key={bar.id}
+            title={bar.summary}
+            onMouseEnter={() => setActive(idx)}
+            onMouseLeave={() => setActive(null)}
+            className="relative flex h-full flex-col items-center justify-end gap-2"
+          >
+            {isActive && (
+              <div className="pointer-events-none absolute -top-2 z-10 rounded-xl border border-line bg-sheet px-2.5 py-1 text-xs whitespace-nowrap shadow-lift">
+                <span className="font-semibold text-ink tabular-nums">{bar.tooltipPrimary}</span>{' '}
+                <span className="text-ink-3">{bar.tooltipSecondary}</span>
+              </div>
+            )}
+            <div className="flex h-40 w-full items-end">
+              <div
+                aria-hidden
+                className={`relative flex w-full items-end overflow-hidden rounded-xl transition-colors ${trackClass}`}
+                style={{ height: `${bar.trackHeight}%` }}
+              >
+                {bar.fillPercent > 0 && (
+                  <div className={`w-full rounded-t-xl transition-all ${fillClass}`} style={{ height: `${bar.fillPercent}%` }} />
+                )}
+              </div>
+            </div>
+            <span className="w-full truncate text-center text-xs font-medium text-ink-2">
+              {bar.label}
+              <span className="sr-only">: {bar.summary}</span>
+            </span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

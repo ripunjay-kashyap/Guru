@@ -28,8 +28,8 @@ export function Workspace({ worksheet, onChange }: Props) {
   if (editing) return <Review worksheet={worksheet} onChange={onChange} onCancel={() => setEditing(false)} />
 
   return (
-    <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-6">
+    <div className="grid items-start gap-x-10 gap-y-8 @3xl/main:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="@3xl/main:sticky @3xl/main:top-6">
         <ProblemCard worksheet={worksheet} />
         <div className="mt-5">
           {redPen.board && redPen.started ? (
@@ -135,7 +135,7 @@ function Tutor({ worksheet, onChange, redPen }: Props & { redPen: ReturnType<typ
         <RedPenPanel worksheet={worksheet} board={redPen.board} started={redPen.started} onStart={redPen.start} onSkip={redPen.skip} onChange={onChange} />
       )}
       {twin?.status === 'preparing' && !finished && (
-        <div role="status" className="mt-6 rounded-xl border border-line bg-sheet p-5 shadow-lift">
+        <div role="status" className="mt-6 card p-5">
           <p className="flex items-center gap-2.5 text-ink-2">
             <Spinner className="size-4 text-pen" />
             {t.twinPreparing}
@@ -165,7 +165,7 @@ function Tutor({ worksheet, onChange, redPen }: Props & { redPen: ReturnType<typ
         </ol>
       )}
 
-      {finished && !redPen.playing && <Solution worksheet={worksheet} reveal={reveal} />}
+      {finished && !redPen.playing && !worksheet.assignment && <Solution worksheet={worksheet} reveal={reveal} />}
 
       <div ref={end} hidden={redPen.playing} className="mt-6 scroll-mb-6">
         {!finished && (
@@ -208,28 +208,38 @@ interface Action {
 /** `hint` is null when the similar problem gives the help instead. */
 function Help({ worksheet, hint, reveal }: { worksheet: Worksheet; hint: Action | null; reveal: Action }) {
   const { t } = useLanguage()
-  const { hints_used, hints_total, attempts, attempts_needed, can_reveal } = worksheet
+  const { hints_used, hints_total, attempts, attempts_needed, can_reveal, assignment } = worksheet
   return (
     <div className="mt-5 border-t border-line pt-5">
-      <div className="flex flex-wrap gap-3">
-        {hint && (
-          <Button variant="secondary" onClick={hint.mutate} busy={hint.isPending} disabled={hints_used >= hints_total}>
-            <Lightbulb aria-hidden className="size-5" />
-            {hints_used >= hints_total ? t.allHintsUsed : t.getHint(hints_used + 1, hints_total)}
-          </Button>
-        )}
-        <Button variant="secondary" onClick={reveal.mutate} busy={reveal.isPending} disabled={!can_reveal} aria-describedby="unlock">
-          {!can_reveal && <LockKeyhole aria-hidden className="size-4" />}
-          {reveal.isPending ? t.writingSolution : t.showSolution}
-        </Button>
-      </div>
-      <p id="unlock" className="mt-3 text-[0.9375rem] text-ink-2">
-        {can_reveal ? t.unlocked : hint ? t.unlockRule(attempts_needed - attempts, hints_total - hints_used) : t.unlockRuleTwin(attempts_needed - attempts)}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-[0.9375rem] text-ink-3">
-        <Pips done={attempts} total={attempts_needed} label={t.triesMade(attempts, attempts_needed)} />
-        <Pips done={hints_used} total={hints_total} label={(hint ? t.hintsMade : t.helpsMade)(hints_used, hints_total)} />
-      </div>
+      {(hint || !assignment) && (
+        <div className="flex flex-wrap gap-3">
+          {hint && (
+            <Button variant="secondary" onClick={hint.mutate} busy={hint.isPending} disabled={hints_used >= hints_total}>
+              <Lightbulb aria-hidden className="size-5" />
+              {hints_used >= hints_total ? t.allHintsUsed : t.getHint(hints_used + 1, hints_total)}
+            </Button>
+          )}
+          {!assignment && (
+            <Button variant="secondary" onClick={reveal.mutate} busy={reveal.isPending} disabled={!can_reveal} aria-describedby="unlock">
+              {!can_reveal && <LockKeyhole aria-hidden className="size-4" />}
+              {reveal.isPending ? t.writingSolution : t.showSolution}
+            </Button>
+          )}
+        </div>
+      )}
+      {assignment ? (
+        <p className={hint ? 'mt-3 text-[0.9375rem] text-ink-2' : 'text-[0.9375rem] text-ink-2'}>{t.answerStaysClosed}</p>
+      ) : (
+        <>
+          <p id="unlock" className="mt-3 text-[0.9375rem] text-ink-2">
+            {can_reveal ? t.unlocked : hint ? t.unlockRule(attempts_needed - attempts, hints_total - hints_used) : t.unlockRuleTwin(attempts_needed - attempts)}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-[0.9375rem] text-ink-3">
+            <Pips done={attempts} total={attempts_needed} label={t.triesMade(attempts, attempts_needed)} />
+            <Pips done={hints_used} total={hints_total} label={(hint ? t.hintsMade : t.helpsMade)(hints_used, hints_total)} />
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -257,7 +267,7 @@ function Composer(props: { value: string; onChange: (value: string) => void; ask
     if (ready) props.onSend()
   }
   return (
-    <form onSubmit={submit} className="rounded-xl border border-line bg-sheet p-2 transition-colors focus-within:border-pen">
+    <form onSubmit={submit} className="rounded-2xl border border-line bg-sheet p-2 transition-colors focus-within:border-pen">
       {asking && !busy && (
         <div role="group" aria-label={t.aboutLine} className="flex flex-wrap items-center gap-1 px-2 pt-0.5 pb-1 text-[0.9375rem] text-ink-3">
           <span aria-hidden className="mr-1">
@@ -348,7 +358,7 @@ function TurnItem({ turn, total }: { turn: Turn; total: number }) {
   if (turn.kind === 'attempt' || turn.kind === 'question') return <Bubble>{body}</Bubble>
   if (turn.kind === 'hint') {
     return (
-      <li className="animate-rise rounded-xl bg-sheet px-4 py-3 shadow-lift">
+      <li className="animate-rise card px-4 py-3">
         <p className="w-fit bg-linear-to-t from-marker from-45% to-transparent to-45% px-0.5 text-[0.9375rem] font-semibold dark:bg-none dark:text-marker">
           {t.hintN(turn.meta.level ?? 1, total)}
         </p>
@@ -381,7 +391,7 @@ function Solution({ worksheet, reveal }: { worksheet: Worksheet; reveal: Action 
   const { t, pick } = useLanguage()
   const { answers, answer_region, solution } = worksheet
   return (
-    <section aria-labelledby="solution" className="mt-6 rounded-xl bg-sheet p-5 shadow-lift">
+    <section aria-labelledby="solution" className="mt-6 card p-5">
       <h2 id="solution" className="text-xl">
         {t.solution}
       </h2>
@@ -449,9 +459,15 @@ function NextUp({ worksheet }: { worksheet: Worksheet }) {
         <Button onClick={() => practise.mutate()} busy={practise.isPending}>
           {practise.isPending ? t.makingPractice : t.practiseSame}
         </Button>
-        <Link to="/new" className={buttonClass('secondary')}>
-          {t.anotherProblem}
-        </Link>
+        {worksheet.assignment ? (
+          <Link to="/" className={buttonClass('secondary')}>
+            {t.backToDashboard}
+          </Link>
+        ) : (
+          <Link to="/new" className={buttonClass('secondary')}>
+            {t.anotherProblem}
+          </Link>
+        )}
       </div>
       <ErrorNote error={practise.error} className="mt-3" />
     </div>

@@ -439,6 +439,22 @@ def test_unverified_working_keeps_the_ordinary_hints(join: Join, gemini: FakeGem
     assert (w["outcome"], w["verified"], w["board"]) == ("error", False, None)
 
 
+def test_stuck_student_without_equations_still_gets_a_twin_when_problem_is_solved(
+    join: Join, gemini: FakeGemini
+) -> None:
+    linear = problem(equations=["4*x + 7 = 2*x + 15"], asked=[], expected=[])
+    stuck = [LineModel(index=1, written="teach me", checks=[], opinion="incorrect")]
+    w = start(
+        join("Asha"),
+        gemini,
+        translation(stuck, ["teach me"], problem=linear),
+        explanation(),
+        steps=["teach me"],
+    )
+    assert (w["outcome"], w["verified"], w["board"]["kind"], w["board"]["status"]) == ("error", False, "twin", "ready")
+    assert w["board"]["picture"]["kind"] == "scale"
+
+
 # ---- marks first, words after ------------------------------------------------------------------------------------------
 
 

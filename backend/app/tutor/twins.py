@@ -39,7 +39,12 @@ def ready_made(analysis: dict[str, Any], own_answers: list[float], rng: random.R
     try:
         before = _equation_before(problem, lines, wrong.index, symbol)
         claim = _equation_in(wrong, symbol)
-        make = _slip(before, claim, symbol, own_answers[0]) if before and claim else None
+        if before and claim:
+            make = _slip(before, claim, symbol, own_answers[0])
+        elif before and not claim and not analysis["verified"]:
+            make = _start_linear(before, symbol)
+        else:
+            make = None
     except (ValueError, SyntaxError, ZeroDivisionError):
         return None  # not a simple equation, so not one of these mistakes
     return make(rng, own_answers[0]) if make else None
@@ -166,6 +171,27 @@ def _slip(
         several = any(_coefficient(side, symbol) not in (0, 1) for side in old)
         return lambda rng, own: _move_number(rng, own, plus=numbers[0] > 0, several=several)
     return _move_unknown if crossed else None
+
+
+def _start_linear(before: tuple[str, str], symbol: str) -> Callable[[random.Random, float], Content] | None:
+    """When a student has not written a maths step yet on a linear equation, guide them on the first step."""
+    old = [pictures.parts_of(text) for text in before]
+    if any(not pictures.is_linear(part, symbol) for side in old for part, _ in side):
+        return None
+    for part, _ in [*old[0], *old[1]]:
+        if bracket := _bracket_in(part, symbol):
+            return lambda rng, own: _bracket(rng, own, plus=bracket[2])
+    if _mentions(old[0], symbol) and _mentions(old[1], symbol):
+        return _move_unknown
+    for side in old:
+        if _mentions(side, symbol) and len(side) > 1:
+            numbers = [sign for part, sign in side if not pictures.mentions(part, symbol)]
+            if numbers:
+                several = any(_coefficient(s, symbol) not in (0, 1) for s in old)
+                return lambda rng, own: _move_number(rng, own, plus=numbers[0] > 0, several=several)
+    if _is_multiple(old[0], symbol) and not _mentions(old[1], symbol):
+        return _division
+    return None
 
 
 def _mentions(parts: Parts, symbol: str) -> bool:

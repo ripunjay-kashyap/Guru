@@ -55,10 +55,10 @@ class Unsound(ValueError):
 def kind_for(analysis: dict[str, Any]) -> str | None:
     """Which board this worksheet gets. Without true values from SymPy there is nothing to check a board against."""
     reference = analysis["report"]["reference"]
-    if reference["status"] != "solved" or not analysis["verified"]:
+    if reference["status"] != "solved":
         return None
     if analysis["outcome"] == "correct":
-        return "redpen"
+        return "redpen" if analysis["verified"] else None
     return "twin" if reference["answers"] or reference["condition"] else None
 
 
@@ -211,11 +211,12 @@ def _same(a: str, b: str) -> bool:
 def _trouble(problem_text: str, steps: list[dict[str, Any]], analysis: dict[str, Any]) -> tuple[str, list[float]]:
     """What the model is told about the student's own problem, and the answers that a board must not repeat."""
     wrong = analysis["error_step"]
-    trouble = (
-        f"The step that troubles them is line {wrong}, which is wrong. The lines before it are right."
-        if wrong
-        else "Every line so far is right, but they do not know the next step. That is the step that troubles them."
-    )
+    if not analysis["verified"] and analysis["report"]["first_error"] is None:
+        trouble = "They do not know how to start solving this problem. Guide them through the key first step."
+    elif wrong:
+        trouble = f"The step that troubles them is line {wrong}, which is wrong. The lines before it are right."
+    else:
+        trouble = "Every line so far is right, but they do not know the next step. That is the step that troubles them."
     request = (
         f"<problem>\n{problem_text}\n</problem>\n"
         f"<student_working>\n{numbered([step['text'] for step in steps])}\n</student_working>\n{trouble}"

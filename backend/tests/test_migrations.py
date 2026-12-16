@@ -29,8 +29,13 @@ def test_an_old_database_is_upgraded_without_losing_anything(tmp_path: Path) -> 
             "INSERT INTO worksheets (id, student_id, status, problem_text, steps, hints_used, attempts,"
             " created_at, updated_at) VALUES ('w1', 'u1', 'solved', 'Solve x = 1', '[]', 0, 0, '2026-12-01', '2026-12-01')"
         )
+        db.execute(
+            "INSERT INTO turns (id, worksheet_id, position, kind, text, meta, created_at)"
+            " VALUES ('t1', 'w1', 1, 'question', '{}', '{}', '2026-12-01')"
+        )
     alembic(database, "upgrade", "head")
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id, guest_key FROM users").fetchall() == [("u1", None)]
-        assert db.execute("SELECT id, example FROM worksheets").fetchall() == [("w1", None)]
+        assert db.execute("SELECT id, example, assignment_id FROM worksheets").fetchall() == [("w1", None, None)]
+        assert db.execute("SELECT id FROM turns").fetchall() == [("t1",)]
     alembic(database, "check")
